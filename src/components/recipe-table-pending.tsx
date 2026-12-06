@@ -1,4 +1,5 @@
 import { RecipeTableSkeleton } from './recipe-table-skeleton'
+import { SrOnly } from './sr-only'
 
 type RecipeTablePendingProps = {
   showDietaryPref?: boolean
@@ -20,13 +21,18 @@ export function RecipeTablePending({
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b-2 border-slate-200 dark:border-slate-700">
           <tr>
-            <th className="w-[65%] md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
+            <th className="md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
             {showDietaryPref && (
               <th className="font-medium p-4 hidden md:table-cell dark:text-slate-200">
                 Dietary pref.
               </th>
             )}
-            <th className="font-medium p-4 text-right dark:text-slate-200">Rating</th>
+            <th className="w-25 md:w-auto font-medium p-4 text-right dark:text-slate-200">
+              Rating
+            </th>
+            <th className="w-24 px-2">
+              <SrOnly>Actions</SrOnly>
+            </th>
           </tr>
         </thead>
         <tbody>
