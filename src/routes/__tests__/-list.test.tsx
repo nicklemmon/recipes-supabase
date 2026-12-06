@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test-helpers/render-route'
@@ -47,12 +47,9 @@ describe('Recipe search results', () => {
     await renderRoute('/recipes/list')
 
     await screen.findByRole('link', { name: 'Apple Pie' })
-    const titles = screen
+    const titles = within(screen.getByRole('table'))
       .getAllByRole('link')
       .map((link) => link.textContent)
-      .filter((text) =>
-        ['Apple Pie', 'chocolate Chip Cookies', 'Spaghetti', 'sugar Cookies'].includes(text ?? ''),
-      )
 
     expect(titles).toEqual(['Apple Pie', 'chocolate Chip Cookies', 'Spaghetti', 'sugar Cookies'])
   })

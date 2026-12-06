@@ -16,7 +16,7 @@ export async function getRecipes({
   titleSearch?: string
   onlyFavorites?: boolean
 } = {}) {
-  let query = supabase.from(RECIPES_TABLE_ID).select('*').order('title')
+  let query = supabase.from(RECIPES_TABLE_ID).select('*')
 
   if (categoryId) {
     query = query.eq('category_id', categoryId)
@@ -37,7 +37,7 @@ export async function getRecipes({
   const res = await query.throwOnError()
   const recipes = z.array(RecipeSchema).parse(res.data)
 
-  // The database sort can be case-sensitive depending on its collation, so sort here too
+  // Sort here rather than in the query, so the order ignores case whatever the database collation is
   return recipes.toSorted((a, b) =>
     a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
   )
