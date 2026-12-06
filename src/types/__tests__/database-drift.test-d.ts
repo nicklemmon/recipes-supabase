@@ -6,6 +6,7 @@ import type { DietaryPreferenceSchema } from '../dietary-preferences'
 import type { RecipeSchema } from '../recipes'
 import type { SubcategorySchema } from '../subcategories'
 
+// Type-only test (the .test-d.ts name keeps Vitest from listing it as a passing test).
 // These checks run during `npm run type-check`. They compare the app's Zod schemas with the
 // types generated from the database (`npm run db:types`), so the two can't drift apart quietly.
 
