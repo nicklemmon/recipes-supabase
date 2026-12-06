@@ -4,7 +4,7 @@ import { type NewRecipe, Recipe, RecipeSchema } from '../types/recipes'
 
 const RECIPES_TABLE_ID = 'recipes'
 
-/** Returns all recipes, optionally by category and subcategory */
+/** Returns all recipes sorted by title (A to Z, ignoring case), optionally by category and subcategory */
 export async function getRecipes({
   categoryId,
   subcategoryId,
@@ -16,7 +16,7 @@ export async function getRecipes({
   titleSearch?: string
   onlyFavorites?: boolean
 } = {}) {
-  let query = supabase.from(RECIPES_TABLE_ID).select('*')
+  let query = supabase.from(RECIPES_TABLE_ID).select('*').order('title')
 
   if (categoryId) {
     query = query.eq('category_id', categoryId)
@@ -35,8 +35,12 @@ export async function getRecipes({
   }
 
   const res = await query.throwOnError()
+  const recipes = z.array(RecipeSchema).parse(res.data)
 
-  return z.array(RecipeSchema).parse(res.data)
+  // The database sort can be case-sensitive depending on its collation, so sort here too
+  return recipes.toSorted((a, b) =>
+    a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
+  )
 }
 
 /** Returns a single recipe by its slug, category ID, and subcategory ID */

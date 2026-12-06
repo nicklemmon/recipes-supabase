@@ -31,4 +31,29 @@ describe('Recipe search results', () => {
     expect(screen.queryByRole('link', { name: 'Sugar Cookies' })).not.toBeInTheDocument()
     expect(screen.getByText(/1 recipe found\./)).toBeInTheDocument()
   })
+
+  it('lists recipes alphabetically by title, ignoring case', async () => {
+    server.use(
+      http.get(`${supabaseUrl}/rest/v1/recipes`, () =>
+        HttpResponse.json([
+          { ...RECIPES[1], title: 'sugar Cookies' },
+          { ...RECIPES[2], title: 'Spaghetti' },
+          { ...RECIPES[0], title: 'chocolate Chip Cookies' },
+          { ...RECIPES[0], id: 99, slug: 'apple-pie', title: 'Apple Pie' },
+        ]),
+      ),
+    )
+
+    await renderRoute('/recipes/list')
+
+    await screen.findByRole('link', { name: 'Apple Pie' })
+    const titles = screen
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+      .filter((text) =>
+        ['Apple Pie', 'chocolate Chip Cookies', 'Spaghetti', 'sugar Cookies'].includes(text ?? ''),
+      )
+
+    expect(titles).toEqual(['Apple Pie', 'chocolate Chip Cookies', 'Spaghetti', 'sugar Cookies'])
+  })
 })
