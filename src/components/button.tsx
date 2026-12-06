@@ -21,7 +21,10 @@ const buttonClasses = cva(
   ],
   {
     variants: {
-      /** Colors: background, text, border, shadow, and focus ring */
+      /**
+       * Colors: background, text, border, shadow, and focus ring. The border and shadow colors
+       * only show when the caller adds a border width (`border`) or shadow size (`shadow-md`)
+       */
       variant: {
         primary: [
           'bg-indigo-600',

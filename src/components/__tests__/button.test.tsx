@@ -45,6 +45,17 @@ describe('Button', () => {
     expect(button).not.toHaveClass('h-8')
   })
 
+  it('lets a passed className override the size classes', () => {
+    render(
+      <Button size="md" className="h-auto">
+        Save
+      </Button>,
+    )
+    const button = screen.getByRole('button')
+    expect(button).toHaveClass('h-auto')
+    expect(button).not.toHaveClass('h-8')
+  })
+
   it('shows loading state', () => {
     render(<Button loading>Loading</Button>)
     const button = screen.getByRole('button')
