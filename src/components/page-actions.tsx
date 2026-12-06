@@ -21,7 +21,7 @@ export function PageBackLink({
   ...props
 }: { className?: string; children?: React.ReactNode } & LinkProps<'a'>) {
   return (
-    <Button asChild variant="secondary" size="sm">
+    <Button asChild variant="secondary">
       <Link className={cn(pageActionClasses(), className)} {...props}>
         <Inline spacing="sm" align="center">
           <ArrowLeft size={ACTION_ICON_SIZE} />
