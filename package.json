@@ -13,6 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:types": "supabase gen types typescript --local > src/types/database.gen.ts",
     "qa": "concurrently --group --names lint,types,test,build \"npm run lint\" \"npm run type-check\" \"npm run test\" \"npm run build\""
   },
   "devDependencies": {
@@ -33,6 +36,7 @@
     "msw": "2.15.0",
     "oxlint": "1.80.0",
     "prettier": "3.9.6",
+    "supabase": "3.5.0",
     "typescript": "7.0.2",
     "vite": "8.2.2",
     "vite-plugin-compression2": "2.5.3",

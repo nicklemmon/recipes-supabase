@@ -28,3 +28,45 @@ jobs:
 
       - name: Run QA
         run: npm run qa
+
+  database:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Starts Postgres from scratch and applies every migration, so a broken migration fails here
+      - name: Start local database
+        run: npx supabase db start
+
+      - name: Generate database types
+        run: npx supabase gen types typescript --local > "$RUNNER_TEMP/database.gen.ts"
+
+      - name: Upload generated types
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-types
+          path: ${{ runner.temp }}/database.gen.ts
+          if-no-files-found: ignore
+
+      - name: Check committed types match the migrations
+        run: |
+          if [ ! -f src/types/database.gen.ts ]; then
+            echo "src/types/database.gen.ts is not committed yet. Skipping the check."
+            exit 0
+          fi
+          diff -u src/types/database.gen.ts "$RUNNER_TEMP/database.gen.ts" || {
+            echo "::error::src/types/database.gen.ts is out of date. Run 'npm run db:start' and 'npm run db:types', then commit the result."
+            exit 1
+          }
