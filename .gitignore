@@ -23,3 +23,6 @@ dist/
 
 # Supabase
 supabase/.temp
+
+# Claude Code agent worktrees
+.claude/worktrees/
