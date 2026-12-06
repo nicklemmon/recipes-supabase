@@ -7,8 +7,8 @@
 CREATE FUNCTION pg_temp.jsonb_array_to_text_array(arr jsonb[]) RETURNS text[]
   LANGUAGE sql IMMUTABLE
   AS $$
-    SELECT coalesce(array_agg(elem #>> '{}' ORDER BY position), '{}'::text[])
-    FROM unnest(arr) WITH ORDINALITY AS t(elem, position)
+    SELECT coalesce(array_agg(elem #>> '{}' ORDER BY ord), '{}'::text[])
+    FROM unnest(arr) WITH ORDINALITY AS t(elem, ord)
   $$;
 
 ALTER TABLE "public"."recipes"
