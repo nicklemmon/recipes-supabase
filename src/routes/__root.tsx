@@ -13,7 +13,7 @@ import { NavSearch } from '../components/nav-search'
 import { supabase } from '../constants/supabase'
 import { SrOnly } from '../components/sr-only'
 import { NavTooltip, NavTooltipBody, NavTooltipTrigger } from '../components/nav-tooltip'
-import { title } from '../helpers/dom'
+import { ROOT_SITE_TITLE, title } from '../helpers/dom'
 import '../styles.css'
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -112,7 +112,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex justify-between items-center gap-4">
             <Link to="/" className="font-semibold text-indigo-700 dark:text-indigo-50">
               <Inline spacing="xs">
-                Lemfamy Recipes{' '}
+                {ROOT_SITE_TITLE}{' '}
                 <Citrus size={NAV_ICON_SIZE} className="text-yellow-600 dark:text-yellow-400" />
               </Inline>
             </Link>
