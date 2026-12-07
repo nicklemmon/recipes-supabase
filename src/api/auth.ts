@@ -23,15 +23,6 @@ export async function signOut() {
   if (error) throw error
 }
 
-/** Async sign up for the application */
-export async function signUp({ email, password }: { email: string; password: string }) {
-  const { data, error } = await supabase.auth.signUp({ email, password })
-
-  if (error) throw error
-
-  return data
-}
-
 /** Returns the current user session */
 export async function getSession() {
   const { data, error } = await supabase.auth.getSession()

@@ -1,5 +1,5 @@
 import { loadEnv } from 'vite'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 /** Dummy project URL for CI/MSW when `.env` is absent. Must be a valid http(s) URL. */
 const TEST_SUPABASE_URL = 'https://test.supabase.co'
@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
       globals: true,
       environment: 'happy-dom',
       setupFiles: ['./src/test-setup.ts'],
+      // Agent worktrees hold full copies of the repo, so skip their test files
+      exclude: [...configDefaults.exclude, '.claude/**'],
       env: {
         VITE_SUPABASE_PROJECT_URL: env.VITE_SUPABASE_PROJECT_URL || TEST_SUPABASE_URL,
         VITE_SUPABASE_CLIENT_KEY: env.VITE_SUPABASE_CLIENT_KEY || TEST_SUPABASE_KEY,
