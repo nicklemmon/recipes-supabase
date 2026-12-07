@@ -63,7 +63,8 @@ function RouteComponent() {
         },
       })
 
-      await router.invalidate()
+      // No router.invalidate() here: the root route refreshes itself when Supabase reports the
+      // sign-in (see useRefreshOnAuthChange in __root.tsx)
 
       toast.success(`Signed in as ${res.user.email}`)
 
