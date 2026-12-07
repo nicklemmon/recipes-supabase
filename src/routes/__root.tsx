@@ -1,4 +1,11 @@
-import { HeadContent, Link, Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  createRootRouteWithContext,
+  useRouter,
+} from '@tanstack/react-router'
+import { useEffect } from 'react'
 import type { RouterContext } from '../queries/router-context'
 import { useScrollAndFocusOnNavigate } from '../hooks/use-scroll-and-focus-on-navigate'
 import { Citrus, LogIn, LogOut, Plus, User } from 'lucide-react'
@@ -132,11 +139,31 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** Reloads route data when someone signs in or out, so the header and loaders see the new session */
+function useRefreshOnAuthChange() {
+  const router = useRouter()
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return
+
+      // Supabase advises against awaiting its own calls inside this callback, and the root
+      // loader calls getSession, so refresh on the next tick
+      setTimeout(() => {
+        void router.invalidate()
+      }, 0)
+    })
+
+    return () => data.subscription.unsubscribe()
+  }, [router])
+}
+
 function RootComponent() {
   const { session } = Route.useLoaderData()
   const authed = Boolean(session.data.session)
 
   useScrollAndFocusOnNavigate()
+  useRefreshOnAuthChange()
 
   return (
     <>
