@@ -1,0 +1,20 @@
+# Opens pull requests when the GitHub Actions used in .github/workflows/ have new releases.
+# The actions are pinned to commit hashes, which never update on their own. Dependabot updates
+# the hash and the version comment together, and the zizmor check scans each of its PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release before proposing it, so a broken or compromised release has
+    # time to be noticed and pulled first
+    cooldown:
+      default-days: 7
+    # One pull request per week for all action updates, instead of one per action
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: ci
