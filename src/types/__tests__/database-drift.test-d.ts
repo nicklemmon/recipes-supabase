@@ -37,4 +37,29 @@ describe('Zod schemas match the database', () => {
     // @ts-expect-error -- recipes.title, category_id, subcategory_id, ingredients_md, directions_md and dietary_pref can be null (#96)
     expectTypeOf<Tables<'recipes'>>().toExtend<z.input<typeof RecipeSchema>>()
   })
+
+  // The @ts-expect-error lines above hide every error on their line, so they would also hide a
+  // new type change in these tables. These checks leave out only the #96 columns, unmarked.
+  it('matches the database types for the columns outside #96', () => {
+    type CategoryGaps = 'title' | 'slug' | 'emoji'
+    expectTypeOf<Omit<Tables<'categories'>, CategoryGaps>>().toExtend<
+      Omit<z.input<typeof CategorySchema>, CategoryGaps>
+    >()
+
+    type SubcategoryGaps = 'emoji' | 'category_id'
+    expectTypeOf<Omit<Tables<'subcategories'>, SubcategoryGaps>>().toExtend<
+      Omit<z.input<typeof SubcategorySchema>, SubcategoryGaps>
+    >()
+
+    type RecipeGaps =
+      | 'title'
+      | 'category_id'
+      | 'subcategory_id'
+      | 'ingredients_md'
+      | 'directions_md'
+      | 'dietary_pref'
+    expectTypeOf<Omit<Tables<'recipes'>, RecipeGaps>>().toExtend<
+      Omit<z.input<typeof RecipeSchema>, RecipeGaps>
+    >()
+  })
 })

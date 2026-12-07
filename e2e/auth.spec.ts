@@ -19,14 +19,26 @@ test('sends signed-out visitors to the log in page from a private page', async (
 })
 
 test('signs out and sees the log in link again', async ({ page }) => {
-  // Known bug: after logging out, the header keeps the signed-in links until the page reloads,
-  // because nothing refreshes the root route's session. Remove this line once the fix merges.
+  // Known bug, fixed in #103: after logging out, the header keeps the signed-in links until the
+  // page reloads. Whichever of #102 and #103 merges second must remove this line.
   test.fail()
 
   await signIn(page)
   await page.goto('/')
 
   await page.getByRole('link', { name: 'Log out' }).click()
+
+  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Add recipe' })).toHaveCount(0)
+})
+
+test('stays signed out after logging out and reloading', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/')
+
+  await page.getByRole('link', { name: 'Log out' }).click()
+  await expect(page).toHaveURL(/\/login/)
+  await page.reload()
 
   await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Add recipe' })).toHaveCount(0)
