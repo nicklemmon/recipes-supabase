@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/error-boundary'
 import { ThemeProvider } from './hooks/use-theme'
 import { applyStoredTheme } from './helpers/theme'
 import { createAppQueryClient } from './queries/query-client'
+import { env } from './constants/env'
 
 applyStoredTheme()
 
@@ -34,7 +35,7 @@ declare module '@tanstack/react-router' {
 
 /** Starts the mock API when the app runs in mock mode (`npm run start:mock`). */
 async function enableMocking() {
-  if (import.meta.env.VITE_API_MOCKING !== 'true') return
+  if (!env.apiMocking) return
 
   const { worker } = await import('./mocks/browser')
   await worker.start({ onUnhandledRequest: 'bypass', quiet: true })

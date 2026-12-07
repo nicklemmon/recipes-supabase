@@ -4,8 +4,9 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../../test-helpers/render-route'
 import { server } from '../../test-helpers/msw/server'
+import { env } from '../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 describe('Log in route', () => {
   it('shows the error and lets the person try again when sign-in fails', async () => {

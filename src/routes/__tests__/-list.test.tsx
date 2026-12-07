@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test-helpers/render-route'
 import { server } from '../../test-helpers/msw/server'
 import { RECIPES } from '../../test-helpers/msw/fixtures'
+import { env } from '../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 describe('Recipe search results', () => {
   it('uses the singular when one recipe matches', async () => {

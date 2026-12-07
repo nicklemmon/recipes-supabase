@@ -1,5 +1,6 @@
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
-const PROJECT_REF = new URL(SUPABASE_URL).hostname.split('.')[0]
+import { env } from '../constants/env'
+
+const PROJECT_REF = new URL(env.supabaseUrl).hostname.split('.')[0]
 export const SUPABASE_AUTH_STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`
 
 /** Seeds a signed-in Supabase session into localStorage for private-route tests. */
