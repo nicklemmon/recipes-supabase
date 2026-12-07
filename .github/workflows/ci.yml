@@ -50,7 +50,7 @@ jobs:
         run: npx supabase db start
 
       - name: Generate database types
-        run: npx supabase gen types typescript --local > "$RUNNER_TEMP/database.gen.ts"
+        run: npx supabase gen types typescript > "$RUNNER_TEMP/database.gen.ts"
 
       - name: Upload generated types
         if: always()

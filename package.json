@@ -15,7 +15,7 @@
     "test:ui": "vitest --ui",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
-    "db:types": "supabase gen types typescript --local > src/types/database.gen.ts.tmp && mv src/types/database.gen.ts.tmp src/types/database.gen.ts",
+    "db:types": "supabase gen types typescript > src/types/database.gen.ts.tmp && mv src/types/database.gen.ts.tmp src/types/database.gen.ts || { rm -f src/types/database.gen.ts.tmp; exit 1; }",
     "qa": "concurrently --group --names lint,types,test,build \"npm run lint\" \"npm run type-check\" \"npm run test\" \"npm run build\""
   },
   "devDependencies": {
