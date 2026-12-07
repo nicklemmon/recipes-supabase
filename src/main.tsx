@@ -7,7 +7,6 @@ import { ErrorBoundary } from './components/error-boundary'
 import { ThemeProvider } from './hooks/use-theme'
 import { applyStoredTheme } from './helpers/theme'
 import { createAppQueryClient } from './queries/query-client'
-import { env } from './constants/env'
 
 applyStoredTheme()
 
