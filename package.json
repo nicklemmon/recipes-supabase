@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "type-check": "tsc --noEmit",
-    "lint": "oxlint src/",
+    "lint": "oxlint src/ e2e/ playwright.config.ts",
     "build": "vite build",
-    "prettier": "prettier -w src/**/*",
+    "prettier": "prettier -w src/**/* e2e/**/* playwright.config.ts",
     "serve": "vite preview",
     "start": "vite",
     "start:mock": "vite --mode mock",
@@ -65,7 +65,7 @@
   },
   "msw": {
     "workerDirectory": [
-      "public"
+      "mock-public"
     ]
   }
 }

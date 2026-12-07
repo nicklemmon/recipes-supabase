@@ -43,15 +43,18 @@ async function enableMocking() {
 const rootElement = document.getElementById('app')!
 
 if (!rootElement.innerHTML) {
-  enableMocking().then(() => {
-    const root = ReactDOM.createRoot(rootElement)
+  enableMocking()
+    // Render anyway, so a mock start-up problem shows the app and an error instead of a blank page
+    .catch((error: unknown) => console.error('Mock API failed to start', error))
+    .then(() => {
+      const root = ReactDOM.createRoot(rootElement)
 
-    root.render(
-      <ErrorBoundary>
-        <ThemeProvider>
-          <RouterProvider router={router} />
-        </ThemeProvider>
-      </ErrorBoundary>,
-    )
-  })
+      root.render(
+        <ErrorBoundary>
+          <ThemeProvider>
+            <RouterProvider router={router} />
+          </ThemeProvider>
+        </ErrorBoundary>,
+      )
+    })
 }
