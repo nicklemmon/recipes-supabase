@@ -161,7 +161,8 @@ function useRefreshOnAuthChange(currentUserId: string | undefined) {
       lastUserId.current = userId
 
       // Supabase advises against calling it from inside this callback, and the root loader
-      // calls getSession, so refresh on the next tick
+      // calls getSession, so refresh on the next tick. Two changes in one tick share a refresh.
+      clearTimeout(timer)
       timer = setTimeout(() => {
         void router.invalidate()
       }, 0)
