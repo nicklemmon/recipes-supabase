@@ -35,7 +35,9 @@ declare module '@tanstack/react-router' {
 
 /** Starts the mock API when the app runs in mock mode (`npm run start:mock`). */
 async function enableMocking() {
-  if (!env.apiMocking) return
+  // Read the variable directly, not through env.apiMocking: Vite replaces this exact expression
+  // with a constant, so production builds drop the mock code. src/constants/env.ts still checks it.
+  if (import.meta.env.VITE_API_MOCKING !== 'true') return
 
   const { worker } = await import('./mocks/browser')
   await worker.start({ onUnhandledRequest: 'bypass', quiet: true })

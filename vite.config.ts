@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { compression } from 'vite-plugin-compression2'
+import { parseEnv } from './src/constants/env-schema'
 
 /**
  * Serves the Mock Service Worker script in mock mode (`npm run start:mock`). It lives in
@@ -22,14 +23,19 @@ function serveMockServiceWorker(): Plugin {
   }
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [
-    tanstackRouter({
-      generatedRouteTree: './src/route-tree.gen.ts',
-    }),
-    tailwindcss(),
-    react(),
-    ...(mode === 'mock' ? [serveMockServiceWorker()] : []),
-    ...(mode === 'production' ? [compression({ algorithms: ['gzip', 'brotliCompress'] })] : []),
-  ],
-}))
+export default defineConfig(({ command, mode }) => {
+  // Fail the build, not the browser, when a deploy is missing a variable or has a bad one
+  if (command === 'build') parseEnv(loadEnv(mode, process.cwd(), ''))
+
+  return {
+    plugins: [
+      tanstackRouter({
+        generatedRouteTree: './src/route-tree.gen.ts',
+      }),
+      tailwindcss(),
+      react(),
+      ...(mode === 'mock' ? [serveMockServiceWorker()] : []),
+      ...(mode === 'production' ? [compression({ algorithms: ['gzip', 'brotliCompress'] })] : []),
+    ],
+  }
+})

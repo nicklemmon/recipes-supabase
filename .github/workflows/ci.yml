@@ -12,6 +12,10 @@ env:
 jobs:
   qa:
     runs-on: ubuntu-latest
+    env:
+      # Placeholders so the build's env check passes. CI never calls the real Supabase.
+      VITE_SUPABASE_PROJECT_URL: https://ci.supabase.co
+      VITE_SUPABASE_CLIENT_KEY: ci-anon-key
 
     steps:
       - name: Checkout code
@@ -28,6 +32,13 @@ jobs:
 
       - name: Run QA
         run: npm run qa
+
+      - name: Check the production build has no mock code
+        run: |
+          if grep -rl "setupWorker" dist; then
+            echo "Mock Service Worker code was found in dist/"
+            exit 1
+          fi
 
   e2e:
     runs-on: ubuntu-latest
@@ -79,7 +90,7 @@ jobs:
         run: npx supabase db start
 
       - name: Generate database types
-        run: npx supabase gen types typescript --local > "$RUNNER_TEMP/database.gen.ts"
+        run: npx supabase gen types typescript > "$RUNNER_TEMP/database.gen.ts"
 
       - name: Upload generated types
         if: always()
