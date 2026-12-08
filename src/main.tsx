@@ -32,16 +32,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+/** Starts the mock API when the app runs in mock mode (`npm run start:mock`). */
+async function enableMocking() {
+  if (import.meta.env.VITE_API_MOCKING !== 'true') return
+
+  const { worker } = await import('./mocks/browser')
+  await worker.start({ onUnhandledRequest: 'bypass', quiet: true })
+}
+
 const rootElement = document.getElementById('app')!
 
 if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
+  enableMocking()
+    // Render anyway, so a mock start-up problem shows the app and an error instead of a blank page
+    .catch((error: unknown) => console.error('Mock API failed to start', error))
+    .then(() => {
+      const root = ReactDOM.createRoot(rootElement)
 
-  root.render(
-    <ErrorBoundary>
-      <ThemeProvider>
-        <RouterProvider router={router} />
-      </ThemeProvider>
-    </ErrorBoundary>,
-  )
+      root.render(
+        <ErrorBoundary>
+          <ThemeProvider>
+            <RouterProvider router={router} />
+          </ThemeProvider>
+        </ErrorBoundary>,
+      )
+    })
 }
