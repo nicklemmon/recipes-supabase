@@ -17,6 +17,10 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    env:
+      # Placeholders so the build's env check passes. CI never calls the real Supabase.
+      VITE_SUPABASE_PROJECT_URL: https://ci.supabase.co
+      VITE_SUPABASE_CLIENT_KEY: ci-anon-key
 
     steps:
       - name: Checkout code
@@ -35,6 +39,15 @@ jobs:
 
       - name: Run QA
         run: npm run qa
+
+      # Matches strings from MSW that survive minification: an error message naming setupWorker,
+      # and the worker's file name
+      - name: Check the production build has no mock code
+        run: |
+          if grep -rlE "setupWorker|mockServiceWorker\.js" dist; then
+            echo "Mock Service Worker code was found in dist/"
+            exit 1
+          fi
 
   e2e:
     permissions:

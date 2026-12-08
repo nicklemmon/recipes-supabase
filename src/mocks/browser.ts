@@ -2,8 +2,9 @@ import { http, HttpResponse } from 'msw'
 import { setupWorker } from 'msw/browser'
 import { handlers } from '../test-helpers/msw/handlers'
 import { mockSession } from './session'
+import { env } from '../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 /** The last email signed in with, so a token refresh keeps the same user */
 let signedInEmail = 'cook@example.com'

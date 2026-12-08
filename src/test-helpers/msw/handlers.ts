@@ -1,8 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import { CATEGORIES, DIETARY_PREFERENCES, RECIPES, SUBCATEGORIES } from './fixtures'
 import type { Recipe } from '../../types/recipes'
+import { env } from '../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 /** Mutable recipe list so delete/add tests can change network responses. */
 let recipes = structuredClone(RECIPES)
