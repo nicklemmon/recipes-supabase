@@ -5,17 +5,23 @@
   "type": "module",
   "scripts": {
     "type-check": "tsc --noEmit",
-    "lint": "oxlint src/",
+    "lint": "oxlint src/ e2e/ playwright.config.ts",
     "build": "vite build",
-    "prettier": "prettier -w src/**/*",
+    "prettier": "prettier -w src/**/* e2e/**/* playwright.config.ts",
     "serve": "vite preview",
     "start": "vite",
+    "start:mock": "vite --mode mock",
+    "test:e2e": "playwright test",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:types": "supabase gen types typescript > src/types/database.gen.ts.tmp && mv src/types/database.gen.ts.tmp src/types/database.gen.ts || { rm -f src/types/database.gen.ts.tmp; exit 1; }",
     "qa": "concurrently --group --names lint,types,test,build \"npm run lint\" \"npm run type-check\" \"npm run test\" \"npm run build\""
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.3",
     "@tanstack/react-query-devtools": "5.102.8",
@@ -33,6 +39,7 @@
     "msw": "2.15.0",
     "oxlint": "1.80.0",
     "prettier": "3.9.6",
+    "supabase": "3.5.0",
     "typescript": "7.0.2",
     "vite": "8.2.2",
     "vite-plugin-compression2": "2.5.3",
@@ -55,5 +62,10 @@
     "tailwindcss": "4.3.3",
     "vaul": "1.1.2",
     "zod": "^4.4.3"
+  },
+  "msw": {
+    "workerDirectory": [
+      "mock-public"
+    ]
   }
 }

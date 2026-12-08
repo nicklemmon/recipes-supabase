@@ -1,24 +1,35 @@
 name: CI
 
 on:
+  # Every pull request, including stacked PRs that target another branch
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
 env:
   NODE_VERSION: '24.11.0'
 
+# Each job asks for only the permissions it needs
+permissions: {}
+
 jobs:
   qa:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
+    env:
+      # Placeholders so the build's env check passes. CI never calls the real Supabase.
+      VITE_SUPABASE_PROJECT_URL: https://ci.supabase.co
+      VITE_SUPABASE_CLIENT_KEY: ci-anon-key
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
@@ -28,3 +39,91 @@ jobs:
 
       - name: Run QA
         run: npm run qa
+
+      # Matches strings from MSW that survive minification: an error message naming setupWorker,
+      # and the worker's file name
+      - name: Check the production build has no mock code
+        run: |
+          if grep -rlE "setupWorker|mockServiceWorker\.js" dist; then
+            echo "Mock Service Worker code was found in dist/"
+            exit 1
+          fi
+
+  e2e:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  database:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Starts Postgres from scratch and applies every migration, so a broken migration fails here
+      - name: Start local database
+        run: npx supabase db start
+
+      - name: Generate database types
+        run: npx supabase gen types typescript > "$RUNNER_TEMP/database.gen.ts"
+
+      - name: Upload generated types
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: database-types
+          path: ${{ runner.temp }}/database.gen.ts
+          if-no-files-found: ignore
+
+      - name: Check committed types match the migrations
+        run: |
+          if [ ! -f src/types/database.gen.ts ]; then
+            echo "src/types/database.gen.ts is not committed yet. Skipping the check."
+            exit 0
+          fi
+          diff -u src/types/database.gen.ts "$RUNNER_TEMP/database.gen.ts" || {
+            echo "::error::src/types/database.gen.ts is out of date. Run 'npm run db:start' and 'npm run db:types', then commit the result."
+            exit 1
+          }

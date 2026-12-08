@@ -6,8 +6,9 @@ import { renderRoute } from '../../../test-helpers/render-route'
 import { seedAuthenticatedSession } from '../../../test-helpers/auth'
 import { server } from '../../../test-helpers/msw/server'
 import { RECIPES } from '../../../test-helpers/msw/fixtures'
+import { env } from '../../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 async function fillOutForm() {
   const user = userEvent.setup()

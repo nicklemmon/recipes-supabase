@@ -13,8 +13,8 @@ export default defineConfig(({ mode }) => {
       globals: true,
       environment: 'happy-dom',
       setupFiles: ['./src/test-setup.ts'],
-      // Agent worktrees hold full copies of the repo, so skip their test files
-      exclude: [...configDefaults.exclude, '.claude/**'],
+      // e2e/ holds Playwright tests. Agent worktrees in .claude/ hold full copies of the repo.
+      exclude: [...configDefaults.exclude, 'e2e/**', '.claude/**'],
       env: {
         VITE_SUPABASE_PROJECT_URL: env.VITE_SUPABASE_PROJECT_URL || TEST_SUPABASE_URL,
         VITE_SUPABASE_CLIENT_KEY: env.VITE_SUPABASE_CLIENT_KEY || TEST_SUPABASE_KEY,
