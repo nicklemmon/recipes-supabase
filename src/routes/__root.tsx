@@ -7,12 +7,13 @@ import { Tooltip } from '@base-ui/react/tooltip'
 import { NAV_ICON_SIZE, NavButton } from '../components/nav-actions'
 import { NavThemeMenu } from '../components/nav-theme-menu'
 import { Container } from '../components/container'
+import { AppFooter } from '../components/app-footer'
 import { Inline } from '../components/inline'
 import { NavSearch } from '../components/nav-search'
 import { supabase } from '../constants/supabase'
 import { SrOnly } from '../components/sr-only'
 import { NavTooltip, NavTooltipBody, NavTooltipTrigger } from '../components/nav-tooltip'
-import { title } from '../helpers/dom'
+import { ROOT_SITE_TITLE, title } from '../helpers/dom'
 import '../styles.css'
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -105,13 +106,13 @@ function NavActions({ authed = true }: NavActionsProps) {
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <header className="py-2 flex gap-2 bg-linear-180 to-indigo-50 from-indigo-50 dark:from-zinc-900 dark:to-zinc-900 text-slate-300 dark:text-zinc-300 text-sm">
         <Container>
           <div className="flex justify-between items-center gap-4">
             <Link to="/" className="font-semibold text-indigo-700 dark:text-indigo-50">
               <Inline spacing="xs">
-                Lemfamy Recipes{' '}
+                {ROOT_SITE_TITLE}{' '}
                 <Citrus size={NAV_ICON_SIZE} className="text-yellow-600 dark:text-yellow-400" />
               </Inline>
             </Link>
@@ -121,14 +122,12 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         </Container>
       </header>
 
-      <main tabIndex={-1} className="outline-none">
+      <main tabIndex={-1} className="outline-none pb-8">
         <Outlet />
       </main>
 
-      <footer>
-        <Container></Container>
-      </footer>
-    </>
+      <AppFooter />
+    </div>
   )
 }
 
