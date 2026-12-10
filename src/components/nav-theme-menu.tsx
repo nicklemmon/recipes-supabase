@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Clears the exiting icon after its CSS transition. Could use onTransitionEnd
 import { useEffect, useState } from 'react'
 import { Menu } from '@base-ui/react/menu'
 import { Check, Monitor, Moon, Sun } from 'lucide-react'

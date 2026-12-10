@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Tooltip } from '@base-ui/react/tooltip'
+// oxlint-disable-next-line no-restricted-imports -- Measures truncation with a ResizeObserver
 import { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../helpers/dom'
 import { NavTooltipBody } from './nav-tooltip'
