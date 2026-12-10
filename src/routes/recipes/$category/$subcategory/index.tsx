@@ -1,8 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useIsAuthenticated } from '../../../../hooks/use-is-authenticated'
+import { RecipeTableActions } from '../../../../components/recipe-table-actions'
+import { SrOnly } from '../../../../components/sr-only'
 import { DietaryPreferenceSummary } from '../../../../components/dietary-preference-summary'
 import { findDietaryPrefLabel } from '../../../../helpers/dietary-preferences'
-import { title } from '../../../../helpers/dom'
+import { cn, title } from '../../../../helpers/dom'
 import { PageBody } from '../../../../components/page-body'
 import { PageHeader } from '../../../../components/page-header'
 import { PageHeading } from '../../../../components/page-heading'
@@ -72,6 +75,7 @@ function RouteComponent() {
   const { data: recipes } = useSuspenseQuery(
     recipesQueryOptions({ categoryId: category.id, subcategoryId: subcategory.id }),
   )
+  const canEdit = useIsAuthenticated()
 
   return (
     <div>
@@ -93,11 +97,16 @@ function RouteComponent() {
             <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-slate-300">
               <thead className="border-b-2 border-slate-200 dark:border-slate-700">
                 <tr>
-                  <th className="w-[65%] md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
+                  <th className="md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
                   <th className="font-medium p-4 hidden md:table-cell dark:text-slate-200">
                     Dietary preferences
                   </th>
-                  <th className="font-medium p-4 text-right dark:text-slate-200">Rating</th>
+                  <th className="w-25 md:w-auto font-medium p-4 text-right dark:text-slate-200">
+                    Rating
+                  </th>
+                  <th className={cn(canEdit ? 'w-24' : 'w-14', 'px-2')}>
+                    <SrOnly>Actions</SrOnly>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -127,6 +136,18 @@ function RouteComponent() {
 
                       <td className="p-4 text-right">
                         <RecipeRating rating={recipe.rating} compactOnMobile />
+                      </td>
+
+                      <td className="px-2 py-4">
+                        <RecipeTableActions
+                          recipeTitle={recipe.title}
+                          params={{
+                            category: category.slug,
+                            subcategory: subcategory.slug,
+                            recipe: recipe.slug,
+                          }}
+                          canEdit={canEdit}
+                        />
                       </td>
                     </tr>
                   )
