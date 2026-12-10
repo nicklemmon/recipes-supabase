@@ -19,10 +19,6 @@ test('sends signed-out visitors to the log in page from a private page', async (
 })
 
 test('signs out and sees the log in link again', async ({ page }) => {
-  // Known bug, fixed in #103: after logging out, the header keeps the signed-in links until the
-  // page reloads. Whichever of #102 and #103 merges second must remove this line.
-  test.fail()
-
   await signIn(page)
   await page.goto('/')
 

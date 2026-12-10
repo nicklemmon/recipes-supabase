@@ -9,7 +9,7 @@ import { NavThemeMenu } from '../components/nav-theme-menu'
 import { Container } from '../components/container'
 import { Inline } from '../components/inline'
 import { NavSearch } from '../components/nav-search'
-import { supabase } from '../constants/supabase'
+import { getSession } from '../api/auth'
 import { SrOnly } from '../components/sr-only'
 import { NavTooltip, NavTooltipBody, NavTooltipTrigger } from '../components/nav-tooltip'
 import { title } from '../helpers/dom'
@@ -24,8 +24,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
   }),
   component: RootComponent,
-  loader: async () => {
-    const session = await supabase.auth.getSession()
+  // beforeLoad runs on every navigation, unlike a loader, whose result the router keeps between
+  // navigations. So the header and the route guards below always see the current session.
+  beforeLoad: async () => {
+    const { session } = await getSession()
+
     return { session }
   },
 })
@@ -133,8 +136,8 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
-  const { session } = Route.useLoaderData()
-  const authed = Boolean(session.data.session)
+  const { session } = Route.useRouteContext()
+  const authed = Boolean(session)
 
   useScrollAndFocusOnNavigate()
 

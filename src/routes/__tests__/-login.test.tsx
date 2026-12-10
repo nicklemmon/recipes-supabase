@@ -64,4 +64,39 @@ describe('Log in route', () => {
     finishRequest()
     await waitFor(() => expect(button).not.toHaveAttribute('aria-busy'))
   })
+
+  it('shows the signed-in header after signing in', async () => {
+    const now = Math.floor(Date.now() / 1000)
+    server.use(
+      http.post(`${supabaseUrl}/auth/v1/token`, () =>
+        HttpResponse.json({
+          access_token: 'test-access-token',
+          refresh_token: 'test-refresh-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          expires_at: now + 3600,
+          user: {
+            id: '00000000-0000-4000-8000-000000000001',
+            aud: 'authenticated',
+            role: 'authenticated',
+            email: 'cook@example.com',
+            app_metadata: {},
+            user_metadata: {},
+            created_at: '2026-01-01T00:00:00.000Z',
+          },
+        }),
+      ),
+    )
+
+    await renderRoute('/login')
+    const user = userEvent.setup()
+
+    await user.type(await screen.findByLabelText('Email'), 'cook@example.com')
+    await user.type(screen.getByLabelText('Password'), 'a-password')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('link', { name: 'Log out' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add recipe' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
+  })
 })
