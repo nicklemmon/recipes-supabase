@@ -106,7 +106,7 @@ function NavActions({ authed = true }: NavActionsProps) {
 function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="py-2 flex gap-2 bg-linear-180 to-indigo-50 from-indigo-50 dark:from-zinc-900 dark:to-zinc-900 text-slate-300 dark:text-zinc-300 text-sm">
+      <header className="print:hidden py-2 flex gap-2 bg-linear-180 to-indigo-50 from-indigo-50 dark:from-zinc-900 dark:to-zinc-900 text-slate-300 dark:text-zinc-300 text-sm">
         <Container>
           <div className="flex justify-between items-center gap-4">
             <Link to="/" className="font-semibold text-indigo-700 dark:text-indigo-50">
@@ -125,7 +125,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         <Outlet />
       </main>
 
-      <footer>
+      <footer className="print:hidden">
         <Container></Container>
       </footer>
     </>

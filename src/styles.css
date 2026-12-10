@@ -1,14 +1,30 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark styles apply on screen only, so printing always uses dark text on white paper */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 html {
   color-scheme: light;
 }
 
-html.dark {
-  color-scheme: dark;
+@media screen {
+  html.dark {
+    color-scheme: dark;
+  }
+}
+
+@media print {
+  /* Toast notifications are not part of the recipe */
+  [data-sonner-toaster] {
+    display: none !important;
+  }
 }
 
 .search-drawer {
