@@ -32,11 +32,9 @@ export async function getSession() {
   return data
 }
 
-/** Calls back when the auth state changes. Returns the subscription, to unsubscribe later. */
-export function handleAuthChange(
-  callback: (event: AuthChangeEvent, session: Session | null) => void,
+/** Responds to changes in auth state */
+export async function handleAuthChange(
+  callback: (event: AuthChangeEvent, session: Session | null) => void | Promise<void>,
 ) {
-  const { data } = supabase.auth.onAuthStateChange(callback)
-
-  return data.subscription
+  return supabase.auth.onAuthStateChange(callback)
 }

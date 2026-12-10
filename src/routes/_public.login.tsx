@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 import { toast } from 'sonner'
@@ -31,7 +31,6 @@ export const Route = createFileRoute('/_public/login')({
 
 function RouteComponent() {
   const [loginStatus, setLoginStatus] = useState<'idle' | 'loading'>('idle')
-  const router = useRouter()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
 
@@ -55,17 +54,7 @@ function RouteComponent() {
 
       const res = await signIn({ email, password })
 
-      router.update({
-        context: {
-          ...router.options.context,
-          user: res.user,
-          session: res.session,
-        },
-      })
-
-      // No router.invalidate() here: the root route refreshes itself when Supabase reports the
-      // sign-in (see useRefreshOnAuthChange in __root.tsx)
-
+      // Navigating runs the root route's beforeLoad again, which picks up the new session
       toast.success(`Signed in as ${res.user.email}`)
 
       await navigate({ to: search.redirect || FALLBACK_ROUTE })
