@@ -1,4 +1,4 @@
-import * as React from 'react'
+import { Fragment, useRef } from 'react'
 import { Combobox } from '@base-ui/react/combobox'
 import { Check, X } from 'lucide-react'
 import { DIETARY_TAG_CLASSES } from './dietary-preference-tag'
@@ -14,7 +14,7 @@ type FormComboboxProps = {
 
 /** Multi-select combobox input with removable chips */
 export function FormCombobox({ options, value, onValueChange, placeholder }: FormComboboxProps) {
-  const anchorRef = React.useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLDivElement>(null)
 
   const selectedOptions = value
     .map((v) => options.find((o) => o.value === v))
@@ -36,7 +36,7 @@ export function FormCombobox({ options, value, onValueChange, placeholder }: For
         <Combobox.Chips className="flex flex-wrap gap-1 w-full min-h-10 bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 px-2 py-1.5 rounded-lg focus-within:outline-none focus-within:ring-2 ring-indigo-700 dark:ring-indigo-500 transition">
           <Combobox.Value>
             {(selectedValues: Option[]) => (
-              <React.Fragment>
+              <Fragment>
                 {selectedValues.map((option) => (
                   <Combobox.Chip key={option.value} className={`${DIETARY_TAG_CLASSES} gap-1`}>
                     {option.label}
@@ -52,7 +52,7 @@ export function FormCombobox({ options, value, onValueChange, placeholder }: For
                   className="flex-1 min-w-20 bg-transparent text-sm text-slate-700 dark:text-zinc-50 outline-none placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                   placeholder={selectedValues.length > 0 ? '' : placeholder}
                 />
-              </React.Fragment>
+              </Fragment>
             )}
           </Combobox.Value>
         </Combobox.Chips>

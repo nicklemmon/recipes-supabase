@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Keeps the browser Wake Lock in sync with `enabled` and page visibility
 import { useEffect } from 'react'
 import { allowSleep, preventSleep } from '../helpers/device'
 

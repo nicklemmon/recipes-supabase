@@ -2,7 +2,24 @@
   "plugins": ["react", "typescript"],
   "rules": {
     "react/react-in-jsx-scope": "off",
-    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }]
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["useEffect", "useLayoutEffect"],
+            "message": "Use TanStack Router (beforeLoad, loader, search params, router.invalidate) or an event handler instead. See \"Effects\" in AGENTS.md."
+          }
+        ]
+      }
+    ]
   },
   "env": {
     "browser": true

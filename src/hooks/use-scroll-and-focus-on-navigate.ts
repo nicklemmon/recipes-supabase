@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Subscribes to router events. Could move next to createRouter in main.tsx
 import { useEffect } from 'react'
 import { useRouter } from '@tanstack/react-router'
 
