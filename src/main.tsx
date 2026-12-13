@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/error-boundary'
 import { ThemeProvider } from './hooks/use-theme'
 import { applyStoredTheme } from './helpers/theme'
 import { createAppQueryClient } from './queries/query-client'
+import { registerWebMcpTools } from './helpers/webmcp'
 
 applyStoredTheme()
 
@@ -24,6 +25,14 @@ const router = createRouter({
       {import.meta.env.DEV ? <ReactQueryDevtools buttonPosition="bottom-left" /> : null}
     </QueryClientProvider>
   ),
+})
+
+// Lets AI agents in the browser find, read and open recipes. Registered here, outside React,
+// because the tools last as long as the page does. Does nothing in browsers without WebMCP.
+registerWebMcpTools({
+  queryClient,
+  openRecipe: (params) =>
+    router.navigate({ to: '/recipes/$category/$subcategory/$recipe/view', params }),
 })
 
 declare module '@tanstack/react-router' {
