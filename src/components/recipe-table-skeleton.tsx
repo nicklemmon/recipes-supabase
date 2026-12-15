@@ -22,6 +22,9 @@ export function RecipeTableSkeleton({ showDietaryPref = true }: RecipeTableSkele
           ))}
         </div>
       </td>
+      <td className="px-2 py-4">
+        <div className="ml-auto size-8 bg-gray-200 dark:bg-zinc-800 rounded-lg" />
+      </td>
     </tr>
   )
 }
