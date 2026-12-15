@@ -26,6 +26,36 @@ describe('Button', () => {
     expect(button).toHaveClass('bg-red-100', 'text-red-600')
   })
 
+  it('uses the medium size by default', () => {
+    render(<Button>Save</Button>)
+    expect(screen.getByRole('button')).toHaveClass('h-8', 'px-3', 'text-sm')
+  })
+
+  it('applies small size spacing', () => {
+    render(<Button size="sm">Save</Button>)
+    const button = screen.getByRole('button')
+    expect(button).toHaveClass('h-7', 'text-xs')
+    expect(button).not.toHaveClass('h-8')
+  })
+
+  it('applies icon size spacing without a fixed height', () => {
+    render(<Button size="icon">Menu</Button>)
+    const button = screen.getByRole('button')
+    expect(button).toHaveClass('p-2', 'rounded-lg')
+    expect(button).not.toHaveClass('h-8')
+  })
+
+  it('lets a passed className override the size classes', () => {
+    render(
+      <Button size="md" className="h-auto">
+        Save
+      </Button>,
+    )
+    const button = screen.getByRole('button')
+    expect(button).toHaveClass('h-auto')
+    expect(button).not.toHaveClass('h-8')
+  })
+
   it('shows loading state', () => {
     render(<Button loading>Loading</Button>)
     const button = screen.getByRole('button')
