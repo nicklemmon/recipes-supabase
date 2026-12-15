@@ -1,7 +1,8 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
-const ROOT_SITE_TITLE = 'Lemfamy Recipes'
+/** The site's name, used in page titles, the header and the footer */
+export const ROOT_SITE_TITLE = 'Lemfamy Recipes'
 
 /** Merges/joins class names */
 export function cn(...inputs: ClassValue[]) {
