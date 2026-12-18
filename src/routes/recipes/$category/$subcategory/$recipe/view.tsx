@@ -9,6 +9,8 @@ import { toast } from 'sonner'
 import { deleteRecipe } from '../../../../../api/recipes'
 import { DEVICE_CAN_SLEEP } from '../../../../../constants/device'
 import { title } from '../../../../../helpers/dom'
+import { recipeToMarkdown } from '../../../../../helpers/recipe-to-markdown'
+import { RecipeExportMenu } from '../../../../../components/recipe-export-menu'
 import { Inline } from '../../../../../components/inline'
 import { RecipeRating } from '../../../../../components/recipe-rating'
 import { EmptyCell } from '../../../../../components/empty-cell'
@@ -114,6 +116,14 @@ function RouteComponent() {
   const queryClient = useQueryClient()
   const ingredients = md.render(recipe.ingredients_md)
   const directions = md.render(recipe.directions_md)
+  const markdown = recipeToMarkdown({
+    recipe,
+    categoryTitle: category.title,
+    subcategoryTitle: subcategory.title,
+    dietaryPreferenceLabels: recipe.dietary_pref.map((slug) =>
+      findDietaryPrefLabel(dietaryPreferences, slug),
+    ),
+  })
 
   /** Handles recipe deletion */
   const handleDelete = async (recipeId: number, recipeTitle: string) => {
@@ -162,7 +172,7 @@ function RouteComponent() {
       <PageHeader>
         <PageHeading>{recipe.title}</PageHeading>
 
-        <PageActions>
+        <PageActions className="print:hidden">
           <div className="w-full">
             {from === 'favorites' ? (
               <PageBackLink to="/recipes/favorites">Back to favorites</PageBackLink>
@@ -192,6 +202,8 @@ function RouteComponent() {
             ) : null}
 
             <Inline spacing="sm">
+              <RecipeExportMenu markdown={markdown} filename={`${recipe.slug}.md`} />
+
               <PageEditLink
                 to="/recipes/$category/$subcategory/$recipe/edit"
                 params={{
