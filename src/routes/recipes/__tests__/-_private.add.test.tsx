@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { renderRoute } from '../../../test-helpers/render-route'
 import { seedAuthenticatedSession } from '../../../test-helpers/auth'
+import { typeInRichTextEditor } from '../../../test-helpers/rich-text-editor'
 import { server } from '../../../test-helpers/msw/server'
 import { RECIPES } from '../../../test-helpers/msw/fixtures'
 import { env } from '../../../constants/env'
@@ -16,8 +17,8 @@ async function fillOutForm() {
   await user.type(screen.getByLabelText('Title'), 'Chocolate Chip Cookies')
   await user.selectOptions(screen.getByLabelText('Category'), '1')
   await user.selectOptions(screen.getByLabelText('Subcategory'), '10')
-  await user.type(screen.getByLabelText('Ingredients'), 'Flour')
-  await user.type(screen.getByLabelText('Directions'), 'Bake')
+  typeInRichTextEditor(await screen.findByLabelText('Ingredients'), 'Flour')
+  typeInRichTextEditor(await screen.findByLabelText('Directions'), 'Bake')
   await user.click(screen.getByRole('button', { name: 'Add recipe' }))
 }
 
