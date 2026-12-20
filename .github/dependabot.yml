@@ -29,14 +29,20 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
-    # A package joins the first group it matches. Major updates outside these groups get their own
-    # pull request, because they are more likely to need code changes.
+    # A package joins the most specific group it matches, not the first. A group with no patterns
+    # beats a wildcard such as '@vitest/*', so the packages that move together are listed by name.
+    # Add new TanStack, Tailwind, React or Vitest packages to their group here.
+    # Major updates outside these groups get their own pull request, because they are more likely
+    # to need code changes.
     groups:
       # Packages that must move together, including major versions. Some are split across
       # dependencies and devDependencies, so the groups below would separate them.
       tanstack:
         patterns:
-          - '@tanstack/*'
+          - '@tanstack/react-query'
+          - '@tanstack/react-query-devtools'
+          - '@tanstack/react-router'
+          - '@tanstack/router-plugin'
       tailwind:
         patterns:
           - 'tailwindcss'
@@ -50,7 +56,7 @@ updates:
       vitest:
         patterns:
           - 'vitest'
-          - '@vitest/*'
+          - '@vitest/ui'
       dev-dependencies:
         dependency-type: development
         update-types:
