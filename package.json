@@ -41,7 +41,7 @@
     "prettier": "3.9.6",
     "supabase": "3.5.0",
     "typescript": "7.0.2",
-    "vite": "8.2.2",
+    "vite": "8.4.4",
     "vite-plugin-compression2": "2.5.3",
     "vitest": "4.1.11"
   },
