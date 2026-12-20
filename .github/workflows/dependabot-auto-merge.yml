@@ -1,0 +1,36 @@
+name: Dependabot auto-merge
+
+# Turns on auto-merge for low-risk Dependabot pull requests: minor and patch updates to dev
+# dependencies and GitHub Actions. GitHub then merges each one once the checks required on main
+# pass. Production dependencies and major updates still wait for a person.
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    # Checks who opened the pull request, not who triggered the run
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write # Merge the pull request
+      pull-requests: write # Turn on auto-merge
+    runs-on: ubuntu-latest
+
+    steps:
+      # For a grouped pull request, this reports the highest-risk update in the group
+      - name: Read what Dependabot updated
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Lists what is allowed, so an unknown or missing value is never merged automatically
+      - name: Turn on auto-merge
+        if: >-
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch') &&
+          (steps.metadata.outputs.dependency-type == 'direct:development' ||
+          steps.metadata.outputs.package-ecosystem == 'github_actions')
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
