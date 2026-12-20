@@ -17,7 +17,7 @@ import { FormLabel } from '../../components/form-label'
 import { FormInput } from '../../components/form-input'
 import { Button } from '../../components/button'
 import { FormSelect } from '../../components/form-select'
-import { FormTextarea } from '../../components/form-textarea'
+import { MarkdownField } from '../../components/markdown-field'
 import { addRecipe } from '../../api/recipes'
 import { categoriesQueryOptions } from '../../queries/categories'
 import { subcategoriesQueryOptions } from '../../queries/subcategories'
@@ -220,15 +220,19 @@ function RouteComponent() {
               </Stack>
             </div>
 
-            <FormControl>
-              <FormLabel htmlFor="ingredients-textarea">Ingredients</FormLabel>
-              <FormTextarea id="ingredients-textarea" name="ingredients_md" rows={4} required />
-            </FormControl>
+            <MarkdownField
+              id="ingredients-editor"
+              name="ingredients_md"
+              label="Ingredients"
+              required
+            />
 
-            <FormControl>
-              <FormLabel htmlFor="directions-textarea">Directions</FormLabel>
-              <FormTextarea id="directions-textarea" name="directions_md" rows={4} required />
-            </FormControl>
+            <MarkdownField
+              id="directions-editor"
+              name="directions_md"
+              label="Directions"
+              required
+            />
 
             <Button type="submit" loading={addReqStatus === 'loading'}>
               Add recipe

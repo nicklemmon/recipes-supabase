@@ -17,7 +17,7 @@ import { FormLabel } from '../../../../../components/form-label'
 import { FormInput } from '../../../../../components/form-input'
 import { Button } from '../../../../../components/button'
 import { FormSelect } from '../../../../../components/form-select'
-import { FormTextarea } from '../../../../../components/form-textarea'
+import { MarkdownField } from '../../../../../components/markdown-field'
 import { FormCombobox } from '../../../../../components/form-combobox'
 import { RecipeDetailPending } from '../../../../../components/recipe-detail-pending'
 import {
@@ -304,29 +304,23 @@ function RouteComponent() {
               </Stack>
             </div>
 
-            <FormControl>
-              <FormLabel htmlFor="ingredients-textarea">Ingredients</FormLabel>
-              <FormTextarea
-                id="ingredients-textarea"
-                name="ingredients_md"
-                rows={4}
-                required
-                defaultValue={recipe.ingredients_md}
-                disabled={updateReqStatus === 'loading'}
-              />
-            </FormControl>
+            <MarkdownField
+              id="ingredients-editor"
+              name="ingredients_md"
+              label="Ingredients"
+              required
+              defaultValue={recipe.ingredients_md}
+              disabled={updateReqStatus === 'loading'}
+            />
 
-            <FormControl>
-              <FormLabel htmlFor="directions-textarea">Directions</FormLabel>
-              <FormTextarea
-                id="directions-textarea"
-                name="directions_md"
-                rows={4}
-                required
-                defaultValue={recipe.directions_md}
-                disabled={updateReqStatus === 'loading'}
-              />
-            </FormControl>
+            <MarkdownField
+              id="directions-editor"
+              name="directions_md"
+              label="Directions"
+              required
+              defaultValue={recipe.directions_md}
+              disabled={updateReqStatus === 'loading'}
+            />
 
             <Button type="submit" loading={updateReqStatus === 'loading'}>
               Save recipe
