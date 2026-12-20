@@ -34,7 +34,7 @@
     "@types/react-dom": "19.2.5",
     "@vitejs/plugin-react": "6.1.0",
     "@vitest/ui": "4.1.11",
-    "concurrently": "10.0.5",
+    "concurrently": "10.1.0",
     "happy-dom": "21.0.4",
     "msw": "2.15.0",
     "oxlint": "1.80.0",
