@@ -33,7 +33,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
     "@vitejs/plugin-react": "6.3.1",
-    "@vitest/ui": "4.1.11",
+    "@vitest/ui": "5.1.2",
     "concurrently": "10.1.0",
     "happy-dom": "21.0.4",
     "msw": "2.15.0",
