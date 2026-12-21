@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRecipes } from '../recipes'
+import { deleteRecipe, getRecipes, updateRecipe } from '../recipes'
 
 describe('getRecipes', () => {
   it('filters by category alone', async () => {
@@ -15,5 +15,17 @@ describe('getRecipes', () => {
       'Chocolate Chip Cookies',
       'Sugar Cookies',
     ])
+  })
+})
+
+describe('writes from a signed-out visitor', () => {
+  it('reports that the recipe was not deleted', async () => {
+    await expect(deleteRecipe(100)).rejects.toThrow('The recipe was not deleted')
+  })
+
+  it('reports that the recipe was not updated', async () => {
+    await expect(updateRecipe({ id: 100, title: 'New title' })).rejects.toThrow(
+      'The recipe was not updated',
+    )
   })
 })

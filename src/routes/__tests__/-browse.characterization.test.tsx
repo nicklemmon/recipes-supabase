@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test-helpers/render-route'
 import { title } from '../../helpers/dom'
+import { seedAuthenticatedSession } from '../../test-helpers/auth'
 import { server } from '../../test-helpers/msw/server'
 
 describe('Browse characterization', () => {
@@ -116,6 +117,8 @@ describe('Browse characterization', () => {
   })
 
   it('deleting a recipe navigates to the subcategory list without that recipe', async () => {
+    seedAuthenticatedSession()
+
     // Prime the subcategory list cache first — the stale-list bug only shows up when
     // that query already exists and was invalidated while inactive.
     const { router } = await renderRoute('/recipes/desserts/cookies')

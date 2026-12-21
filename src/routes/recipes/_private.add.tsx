@@ -24,6 +24,8 @@ import { subcategoriesQueryOptions } from '../../queries/subcategories'
 import { dietaryPreferencesQueryOptions } from '../../queries/dietary-preferences'
 import { RecipeDetailPending } from '../../components/recipe-detail-pending'
 import { loadQuery } from '../../queries/query-client'
+import { useUnsavedChanges } from '../../hooks/use-unsaved-changes'
+import { UnsavedChangesDialog } from '../../components/unsaved-changes-dialog'
 
 export const Route = createFileRoute('/recipes/_private/add')({
   head: () => ({
@@ -50,6 +52,7 @@ function RouteComponent() {
   const [addReqStatus, setAddReqStatus] = useState<'loading' | 'idle'>('idle')
   const [selectedCategory, setSelectedCategory] = useState<number>()
   const [selectedDietaryPrefs, setSelectedDietaryPrefs] = useState<string[]>([])
+  const { blocker, markChanged, markSaved } = useUnsavedChanges()
   const formRef = useRef<HTMLFormElement>(null)
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -85,6 +88,8 @@ function RouteComponent() {
       setAddReqStatus('loading')
 
       const addedRecipe = await addRecipe(newRecipe)
+
+      markSaved()
 
       setAddReqStatus('idle')
 
@@ -126,7 +131,7 @@ function RouteComponent() {
       </PageHeader>
 
       <PageBody>
-        <form onSubmit={handleSubmit} ref={formRef}>
+        <form onSubmit={handleSubmit} onChange={markChanged} ref={formRef}>
           <Stack>
             <div className="bg-slate-100 dark:bg-zinc-800 rounded-xl w-full p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <Stack>
@@ -167,6 +172,9 @@ function RouteComponent() {
                 <FormControl>
                   <FormLabel htmlFor="subcategory-select">Subcategory</FormLabel>
                   <FormSelect
+                    // Start again when the category changes. Otherwise the browser picks the
+                    // first subcategory in the new list without asking.
+                    key={selectedCategory}
                     id="subcategory-select"
                     name="subcategory_id"
                     defaultValue=""
@@ -213,7 +221,10 @@ function RouteComponent() {
                   <FormCombobox
                     options={toDietaryPrefOptions(dietaryPreferences)}
                     value={selectedDietaryPrefs}
-                    onValueChange={setSelectedDietaryPrefs}
+                    onValueChange={(prefs) => {
+                      setSelectedDietaryPrefs(prefs)
+                      markChanged()
+                    }}
                     placeholder="Select preferences..."
                   />
                 </FormControl>
@@ -235,6 +246,8 @@ function RouteComponent() {
             </Button>
           </Stack>
         </form>
+
+        <UnsavedChangesDialog blocker={blocker} />
       </PageBody>
     </div>
   )

@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/error-boundary'
 import { ThemeProvider } from './hooks/use-theme'
 import { applyStoredTheme } from './helpers/theme'
 import { createAppQueryClient } from './queries/query-client'
+import { routerDefaults } from './helpers/router-defaults'
 import { registerWebMcpTools } from './helpers/webmcp'
 
 applyStoredTheme()
@@ -15,6 +16,7 @@ const queryClient = createAppQueryClient()
 
 const router = createRouter({
   routeTree,
+  ...routerDefaults,
   context: {
     queryClient,
   },

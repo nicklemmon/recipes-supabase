@@ -31,6 +31,8 @@ import {
 import { dietaryPreferencesQueryOptions } from '../../../../../queries/dietary-preferences'
 import { recipeBySlugQueryOptions } from '../../../../../queries/recipes'
 import { loadQuery } from '../../../../../queries/query-client'
+import { useUnsavedChanges } from '../../../../../hooks/use-unsaved-changes'
+import { UnsavedChangesDialog } from '../../../../../components/unsaved-changes-dialog'
 
 export const Route = createFileRoute('/recipes/$category/$subcategory/$recipe/_private/edit')({
   component: RouteComponent,
@@ -101,6 +103,7 @@ function RouteComponent() {
   const queryClient = useQueryClient()
   const [selectedCategory, setSelectedCategory] = useState<number>(recipe.category_id)
   const [selectedDietaryPrefs, setSelectedDietaryPrefs] = useState<string[]>(recipe.dietary_pref)
+  const { blocker, markChanged, markSaved } = useUnsavedChanges()
   const [updateReqStatus, setUpdateReqStatus] = useState<'loading' | 'idle'>('idle')
   const subcategoriesByCategory = subcategories.filter((subcategory) => {
     // The category list is empty until a category is selected
@@ -154,6 +157,8 @@ function RouteComponent() {
 
       await updateRecipe(partialRecipe)
 
+      markSaved()
+
       toast.success(`Recipe ${title} updated`)
 
       await queryClient.invalidateQueries({ queryKey: ['recipes'], refetchType: 'none' })
@@ -191,7 +196,7 @@ function RouteComponent() {
       </PageHeader>
 
       <PageBody>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} onChange={markChanged}>
           <Stack>
             <div className="bg-slate-100 dark:bg-slate-800 rounded-xl w-full p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <Stack>
@@ -241,9 +246,14 @@ function RouteComponent() {
                 <FormControl>
                   <FormLabel htmlFor="subcategory-select">Subcategory</FormLabel>
                   <FormSelect
+                    // Start again when the category changes. Otherwise the browser picks the
+                    // first subcategory in the new list without asking.
+                    key={selectedCategory}
                     id="subcategory-select"
                     name="subcategory_id"
-                    defaultValue={recipe.subcategory_id}
+                    defaultValue={
+                      selectedCategory === recipe.category_id ? recipe.subcategory_id : ''
+                    }
                     required
                     disabled={subcategoriesByCategory.length === 0 || updateReqStatus === 'loading'}
                   >
@@ -297,7 +307,10 @@ function RouteComponent() {
                   <FormCombobox
                     options={toDietaryPrefOptions(dietaryPreferences)}
                     value={selectedDietaryPrefs}
-                    onValueChange={setSelectedDietaryPrefs}
+                    onValueChange={(prefs) => {
+                      setSelectedDietaryPrefs(prefs)
+                      markChanged()
+                    }}
                     placeholder="Select preferences..."
                   />
                 </FormControl>
@@ -333,6 +346,8 @@ function RouteComponent() {
             </Button>
           </Stack>
         </form>
+
+        <UnsavedChangesDialog blocker={blocker} />
       </PageBody>
     </div>
   )

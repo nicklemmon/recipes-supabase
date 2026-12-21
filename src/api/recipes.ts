@@ -84,16 +84,38 @@ export async function addRecipe(recipe: NewRecipe) {
   return RecipeSchema.parse(res.data)
 }
 
-/** Updates a recipe */
+/**
+ * Throws when a write changed no rows. The database's access rules skip rows the user may not
+ * change without reporting an error, so an empty result is the only sign that nothing happened.
+ */
+function assertRowChanged(rows: unknown[], message: string) {
+  if (rows.length === 0) throw Error(message)
+}
+
+/** Updates a recipe. Throws when nothing was updated. */
 export async function updateRecipe(recipe: Partial<Recipe>) {
   const { id } = recipe
 
   if (!id) throw Error(`No "id" provided in updated recipe`)
 
-  return await supabase.from(RECIPES_TABLE_ID).update(recipe).eq('id', id).single().throwOnError()
+  const res = await supabase
+    .from(RECIPES_TABLE_ID)
+    .update(recipe)
+    .eq('id', id)
+    .select('id')
+    .throwOnError()
+
+  assertRowChanged(res.data, 'The recipe was not updated. Log in and try again.')
 }
 
-/** Deletes a single recipe */
+/** Deletes a single recipe. Throws when nothing was deleted. */
 export async function deleteRecipe(id: Recipe['id']) {
-  return await supabase.from(RECIPES_TABLE_ID).delete().eq('id', id).throwOnError()
+  const res = await supabase
+    .from(RECIPES_TABLE_ID)
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .throwOnError()
+
+  assertRowChanged(res.data, 'The recipe was not deleted. Log in and try again.')
 }
