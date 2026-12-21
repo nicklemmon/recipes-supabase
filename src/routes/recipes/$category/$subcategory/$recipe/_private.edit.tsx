@@ -9,6 +9,7 @@ import { PageHeading } from '../../../../../components/page-heading'
 import { PageActions, PageBackLink } from '../../../../../components/page-actions'
 import { updateRecipe } from '../../../../../api/recipes'
 import { title } from '../../../../../helpers/dom'
+import { toErrorMessage, UserFacingError } from '../../../../../helpers/errors'
 import { toDietaryPrefOptions } from '../../../../../helpers/dietary-preferences'
 import { toRecipeRouteParams } from '../../../../../helpers/recipes'
 import { Stack } from '../../../../../components/stack'
@@ -150,7 +151,7 @@ function RouteComponent() {
       })
 
       if (!routeParams) {
-        throw Error('Could not find the selected category or subcategory')
+        throw new UserFacingError('Choose a category and a subcategory.')
       }
 
       setUpdateReqStatus('loading')
@@ -169,7 +170,7 @@ function RouteComponent() {
         params: routeParams,
       })
     } catch (err) {
-      toast.error(String(err))
+      toast.error(toErrorMessage(err, 'Could not save the recipe. Try again.'))
       setUpdateReqStatus('idle')
 
       console.error(err)
@@ -198,7 +199,7 @@ function RouteComponent() {
       <PageBody>
         <form onSubmit={handleSubmit} onChange={markChanged}>
           <Stack>
-            <div className="bg-slate-100 dark:bg-slate-800 rounded-xl w-full p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-slate-100 dark:bg-zinc-800 rounded-xl w-full p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <Stack>
                 <input type="hidden" name="id" value={recipe.id} />
 
@@ -281,9 +282,7 @@ function RouteComponent() {
                     defaultValue={recipe.rating ?? ''}
                     disabled={updateReqStatus === 'loading'}
                   >
-                    <option disabled value="">
-                      Select rating
-                    </option>
+                    <option value="">No rating</option>
                     <option value="1">⭐</option>
                     <option value="2">⭐⭐</option>
                     <option value="3">⭐⭐⭐</option>
@@ -303,8 +302,9 @@ function RouteComponent() {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel>Dietary preferences</FormLabel>
+                  <FormLabel htmlFor="dietary-prefs-input">Dietary preferences</FormLabel>
                   <FormCombobox
+                    id="dietary-prefs-input"
                     options={toDietaryPrefOptions(dietaryPreferences)}
                     value={selectedDietaryPrefs}
                     onValueChange={(prefs) => {
@@ -322,7 +322,7 @@ function RouteComponent() {
               <FormTextarea
                 id="ingredients-textarea"
                 name="ingredients_md"
-                rows={4}
+                rows={8}
                 required
                 defaultValue={recipe.ingredients_md}
                 disabled={updateReqStatus === 'loading'}
@@ -334,7 +334,7 @@ function RouteComponent() {
               <FormTextarea
                 id="directions-textarea"
                 name="directions_md"
-                rows={4}
+                rows={14}
                 required
                 defaultValue={recipe.directions_md}
                 disabled={updateReqStatus === 'loading'}

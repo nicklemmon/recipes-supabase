@@ -17,7 +17,7 @@ it('focuses the search field as soon as the drawer opens', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Search' }))
 
-  expect(screen.getByRole('textbox', { name: 'Search by title' })).toHaveFocus()
+  expect(screen.getByRole('textbox', { name: 'Search by title or ingredient' })).toHaveFocus()
 })
 
 it('stops updating the drawer position after it closes', async () => {

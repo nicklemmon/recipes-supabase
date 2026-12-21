@@ -12,7 +12,12 @@ const SEARCH_LIMIT = 50
 const SlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 
 const SearchRecipesInput = z.object({
-  query: z.string().optional().describe('Text to find in recipe titles. Matching ignores case.'),
+  query: z
+    .string()
+    .optional()
+    .describe(
+      'Words to find in recipe titles and ingredients. Every word must match. Ignores case.',
+    ),
   category: SlugSchema.optional().describe('Only recipes in this category, by its slug'),
   favoritesOnly: z.boolean().optional().describe('Only recipes rated 5 out of 5'),
 })
@@ -95,7 +100,7 @@ export function createWebMcpTools({ queryClient, openRecipe }: WebMcpDeps): WebM
     {
       name: 'search_recipes',
       title: 'Search recipes',
-      description: `Finds family recipes by title, category or favorite status. Returns up to ${SEARCH_LIMIT} matches, sorted by title, with the slugs get_recipe and open_recipe take. Leave every field out to list all recipes.`,
+      description: `Finds family recipes by title, ingredient, category or favorite status. Returns up to ${SEARCH_LIMIT} matches, sorted by title, with the slugs get_recipe and open_recipe take. Leave every field out to list all recipes.`,
       inputSchema: toInputSchema(SearchRecipesInput),
       annotations: { readOnlyHint: true },
       execute: async (input) => {
@@ -108,7 +113,7 @@ export function createWebMcpTools({ queryClient, openRecipe }: WebMcpDeps): WebM
         const recipes = await queryClient.fetchQuery(
           recipesQueryOptions({
             categoryId: category?.id,
-            titleSearch: query?.trim() || undefined,
+            search: query?.trim() || undefined,
             onlyFavorites: favoritesOnly,
           }),
         )

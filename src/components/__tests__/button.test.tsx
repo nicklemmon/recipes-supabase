@@ -23,7 +23,7 @@ describe('Button', () => {
   it('applies destructive variant styles', () => {
     render(<Button variant="destructive">Delete</Button>)
     const button = screen.getByRole('button')
-    expect(button).toHaveClass('bg-red-100', 'text-red-600')
+    expect(button).toHaveClass('bg-red-100', 'text-red-700')
   })
 
   it('shows loading state', () => {

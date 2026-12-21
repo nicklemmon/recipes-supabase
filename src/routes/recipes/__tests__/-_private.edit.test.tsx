@@ -75,4 +75,16 @@ describe('Edit recipe route', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/view$/))
   })
+
+  it('can remove a rating', async () => {
+    const user = userEvent.setup()
+    await renderRoute('/recipes/desserts/cookies/chocolate-chip-cookies/edit')
+
+    await user.selectOptions(await screen.findByLabelText('Rating'), 'No rating')
+    await user.click(screen.getByRole('button', { name: 'Save recipe' }))
+
+    await screen.findByRole('heading', { name: 'Chocolate Chip Cookies' })
+    expect(await screen.findByText('No rating')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /out of 5 stars/ })).not.toBeInTheDocument()
+  })
 })

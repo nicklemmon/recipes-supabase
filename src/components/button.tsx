@@ -50,7 +50,7 @@ const buttonClasses = cva(
         destructive: [
           'bg-red-100',
           'dark:bg-red-600',
-          'text-red-600',
+          'text-red-700',
           'dark:text-white',
           'hover:bg-red-200',
           'dark:hover:bg-red-700',

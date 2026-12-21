@@ -111,4 +111,24 @@ describe('Add recipe route', () => {
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave without saving?')
     expect(router.state.location.pathname).toBe('/recipes/add')
   })
+
+  it('explains a title that cannot be used, in plain words', async () => {
+    const user = userEvent.setup()
+    await renderRoute('/recipes/add')
+
+    await user.type(await screen.findByLabelText('Title'), '!!!')
+    await user.selectOptions(screen.getByLabelText('Category'), '1')
+    await user.selectOptions(screen.getByLabelText('Subcategory'), '10')
+    await user.type(screen.getByLabelText('Ingredients'), 'Flour')
+    await user.type(screen.getByLabelText('Directions'), 'Bake')
+    await user.click(screen.getByRole('button', { name: 'Add recipe' }))
+
+    expect(await screen.findByText(/title needs at least one letter/)).toBeInTheDocument()
+  })
+
+  it('labels the dietary preferences field', async () => {
+    await renderRoute('/recipes/add')
+
+    expect(await screen.findByRole('combobox', { name: 'Dietary preferences' })).toBeInTheDocument()
+  })
 })

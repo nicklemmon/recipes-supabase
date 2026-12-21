@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test-helpers/render-route'
@@ -53,5 +54,41 @@ describe('Recipe search results', () => {
       .map((link) => link.textContent)
 
     expect(titles).toEqual(['Apple Pie', 'chocolate Chip Cookies', 'Spaghetti', 'sugar Cookies'])
+  })
+
+  it('finds recipes by ingredient, matching every word', async () => {
+    await renderRoute('/recipes/list?s=flour chocolate')
+
+    expect(await screen.findByRole('link', { name: 'Chocolate Chip Cookies' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Sugar Cookies' })).not.toBeInTheDocument()
+  })
+
+  it('ignores characters that have a special meaning in a filter', async () => {
+    await renderRoute(`/recipes/list?s=${encodeURIComponent('"chip", (50%)')}`)
+
+    expect(await screen.findByText(/no recipes found/)).toBeInTheDocument()
+  })
+
+  it('searches again from the results page', async () => {
+    const user = userEvent.setup()
+    await renderRoute('/recipes/list?s=zzz')
+
+    const input = await screen.findByRole('searchbox', { name: 'Search by title or ingredient' })
+    expect(input).toHaveValue('zzz')
+    await user.clear(input)
+    await user.type(input, 'spaghetti{Enter}')
+
+    expect(await screen.findByRole('link', { name: 'Spaghetti' })).toBeInTheDocument()
+  })
+
+  it('goes back to the same results from a recipe', async () => {
+    const user = userEvent.setup()
+    await renderRoute('/recipes/list?s=chip')
+
+    await user.click(await screen.findByRole('link', { name: 'Chocolate Chip Cookies' }))
+    await user.click(await screen.findByRole('link', { name: 'Back to search results' }))
+
+    expect(await screen.findByText(/1 recipe found\./)).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('chip')
   })
 })

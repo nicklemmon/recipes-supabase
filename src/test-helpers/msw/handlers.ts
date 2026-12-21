@@ -21,13 +21,18 @@ function eqParam(value: string | null) {
   return value.startsWith('eq.') ? value.slice(3) : value
 }
 
-function ilikeContains(value: string | null) {
-  if (!value) return null
-  // PostgREST via supabase-js: title=ilike.%25chip%25 → "ilike.%chip%"
-  if (value.startsWith('ilike.')) {
-    return value.slice('ilike.'.length).replaceAll('%', '')
-  }
-  return value
+/**
+ * Applies PostgREST `or` filters such as `(title.ilike."%chip%",ingredients_md.ilike."%chip%")`.
+ * A row must match at least one condition in every filter.
+ */
+function matchesOrFilters(row: object, filters: string[]) {
+  const values = row as Record<string, unknown>
+
+  return filters.every((filter) =>
+    [...filter.matchAll(/(\w+)\.ilike\."%([^"]*)%"/g)].some(([, column, text]) =>
+      String(values[column]).toLowerCase().includes(text.toLowerCase()),
+    ),
+  )
 }
 
 function wantsSingle(request: Request) {
@@ -88,17 +93,14 @@ export const handlers = [
     const categoryId = eqParam(url.searchParams.get('category_id'))
     const subcategoryId = eqParam(url.searchParams.get('subcategory_id'))
     const rating = eqParam(url.searchParams.get('rating'))
-    const titleSearch = ilikeContains(url.searchParams.get('title'))
+    const orFilters = url.searchParams.getAll('or')
 
     let rows: Recipe[] = recipes
     if (slug) rows = rows.filter((r) => r.slug === slug)
     if (categoryId) rows = rows.filter((r) => r.category_id === Number(categoryId))
     if (subcategoryId) rows = rows.filter((r) => r.subcategory_id === Number(subcategoryId))
     if (rating) rows = rows.filter((r) => r.rating === Number(rating))
-    if (titleSearch) {
-      const needle = titleSearch.toLowerCase()
-      rows = rows.filter((r) => r.title.toLowerCase().includes(needle))
-    }
+    rows = rows.filter((r) => matchesOrFilters(r, orFilters))
     return respondRows(request, rows)
   }),
 

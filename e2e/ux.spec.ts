@@ -43,3 +43,16 @@ test('moving a recipe to another category needs a subcategory choice', async ({ 
   await page.getByRole('button', { name: 'Save recipe' }).click()
   await expect(page).toHaveURL(/\/edit/)
 })
+
+test('the signed-in header fits on one line', async ({ page }) => {
+  await signIn(page)
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/')
+
+  const first = await page.getByRole('link', { name: 'Add recipe' }).boundingBox()
+  const last = await page.getByRole('link', { name: 'Log out' }).boundingBox()
+
+  expect(first?.y).toBe(last?.y)
+  expect(first?.width).toBeGreaterThanOrEqual(44)
+  expect(last!.x + last!.width).toBeLessThanOrEqual(360)
+})

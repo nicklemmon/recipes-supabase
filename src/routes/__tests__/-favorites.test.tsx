@@ -14,7 +14,7 @@ describe('Favorites', () => {
 
     await renderRoute('/recipes/favorites')
 
-    expect(await screen.findByText('No favorite recipes yet.')).toBeInTheDocument()
+    expect(await screen.findByText(/No favorite recipes yet\./)).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
@@ -28,6 +28,6 @@ describe('Favorites', () => {
 
     await renderRoute('/recipes/favorites')
 
-    expect(await screen.findByText('No favorite recipes yet.')).toBeInTheDocument()
+    expect(await screen.findByText(/No favorite recipes yet\./)).toBeInTheDocument()
   })
 })
