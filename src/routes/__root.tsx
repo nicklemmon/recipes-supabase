@@ -71,7 +71,10 @@ function NavActions({ authed = true }: NavActionsProps) {
 
         <NavSearch />
 
-        <NavThemeMenu />
+        {/* Hidden on phones to keep the header on one line. The Profile page has it too. */}
+        <div className="hidden sm:block">
+          <NavThemeMenu />
+        </div>
 
         <NavTooltip>
           <NavTooltipTrigger
@@ -111,15 +114,20 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     <>
       <header className="py-2 flex gap-2 bg-linear-180 to-indigo-50 from-indigo-50 dark:from-zinc-900 dark:to-zinc-900 text-slate-300 dark:text-zinc-300 text-sm">
         <Container>
-          <div className="flex justify-between items-center gap-4">
+          <div className="flex justify-between items-center gap-2 sm:gap-4">
             <Link to="/" className="font-semibold text-indigo-700 dark:text-indigo-50">
-              <Inline spacing="xs">
-                Lemfamy Recipes{' '}
-                <Citrus size={NAV_ICON_SIZE} className="text-yellow-600 dark:text-yellow-400" />
+              <Inline spacing="xs" className="flex-nowrap">
+                Lemfamy Recipes {/* Hidden on the narrowest phones so the name fits on one line */}
+                <Citrus
+                  size={NAV_ICON_SIZE}
+                  className="max-[374px]:hidden text-yellow-600 dark:text-yellow-400"
+                />
               </Inline>
             </Link>
 
-            <Inline spacing="sm">{children}</Inline>
+            <Inline spacing="xs" className="flex-nowrap shrink-0 sm:gap-2">
+              {children}
+            </Inline>
           </div>
         </Container>
       </header>

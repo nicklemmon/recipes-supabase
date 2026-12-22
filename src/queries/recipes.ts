@@ -6,7 +6,7 @@ const RECIPE_STALE_MS = 30_000
 export type RecipesFilters = {
   categoryId?: number
   subcategoryId?: number
-  titleSearch?: string
+  search?: string
   onlyFavorites?: boolean
 }
 

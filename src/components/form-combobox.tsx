@@ -6,6 +6,8 @@ import { DIETARY_TAG_CLASSES } from './dietary-preference-tag'
 type Option = { label: string; value: string }
 
 type FormComboboxProps = {
+  /** Set on the text input, so a label can point to it */
+  id?: string
   options: Option[]
   value: string[]
   onValueChange: (value: string[]) => void
@@ -13,7 +15,13 @@ type FormComboboxProps = {
 }
 
 /** Multi-select combobox input with removable chips */
-export function FormCombobox({ options, value, onValueChange, placeholder }: FormComboboxProps) {
+export function FormCombobox({
+  id,
+  options,
+  value,
+  onValueChange,
+  placeholder,
+}: FormComboboxProps) {
   const anchorRef = useRef<HTMLDivElement>(null)
 
   const selectedOptions = value
@@ -42,13 +50,14 @@ export function FormCombobox({ options, value, onValueChange, placeholder }: For
                     {option.label}
                     <Combobox.ChipRemove
                       aria-label={`Remove ${option.label}`}
-                      className="hover:text-zinc-900 dark:hover:text-zinc-50 leading-none"
+                      className="-my-0.5 -mr-2 inline-flex size-6 items-center justify-center cursor-pointer hover:text-zinc-900 dark:hover:text-zinc-50"
                     >
                       <X size={12} aria-hidden />
                     </Combobox.ChipRemove>
                   </Combobox.Chip>
                 ))}
                 <Combobox.Input
+                  id={id}
                   className="flex-1 min-w-20 bg-transparent text-sm text-slate-700 dark:text-zinc-50 outline-none placeholder:text-slate-400 dark:placeholder:text-zinc-500"
                   placeholder={selectedValues.length > 0 ? '' : placeholder}
                 />

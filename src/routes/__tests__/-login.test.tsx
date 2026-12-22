@@ -27,7 +27,7 @@ describe('Log in route', () => {
     await user.type(screen.getByLabelText('Password'), 'wrong-password')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
-    expect(await screen.findByText(/Invalid login credentials/)).toBeInTheDocument()
+    expect(await screen.findByText(/email or password is not right/)).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled())
   })
 

@@ -85,25 +85,25 @@ function RouteComponent() {
 
       <PageBody>
         {recipes.length === 0 ? (
-          <p className="text-slate-700 dark:text-slate-300">
+          <p className="text-slate-700 dark:text-zinc-300">
             No <span className="font-bold">&quot;{subcategory.title}&quot;</span> recipes yet.
           </p>
         ) : (
-          <div className="border border-x-0 border-slate-200 dark:border-slate-700">
-            <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-slate-300">
-              <thead className="border-b-2 border-slate-200 dark:border-slate-700">
+          <div className="border border-x-0 border-slate-200 dark:border-zinc-700">
+            <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-zinc-300">
+              <thead className="border-b-2 border-slate-200 dark:border-zinc-700">
                 <tr>
-                  <th className="w-[65%] md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
-                  <th className="font-medium p-4 hidden md:table-cell dark:text-slate-200">
+                  <th className="w-[65%] md:w-[45%] font-medium p-4 dark:text-zinc-200">Recipe</th>
+                  <th className="font-medium p-4 hidden md:table-cell dark:text-zinc-200">
                     Dietary preferences
                   </th>
-                  <th className="font-medium p-4 text-right dark:text-slate-200">Rating</th>
+                  <th className="font-medium p-4 text-right dark:text-zinc-200">Rating</th>
                 </tr>
               </thead>
               <tbody>
                 {recipes.map((recipe) => {
                   return (
-                    <tr key={recipe.id} className="border-b border-slate-200 dark:border-slate-800">
+                    <tr key={recipe.id} className="border-b border-slate-200 dark:border-zinc-800">
                       <td className="p-4 max-w-0">
                         <TableLink
                           to="/recipes/$category/$subcategory/$recipe/view"

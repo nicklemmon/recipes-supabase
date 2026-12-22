@@ -124,7 +124,9 @@ export function NavSearch() {
                   </Drawer.Title>
 
                   <FormControl className="max-w-140">
-                    <FormLabel htmlFor="header-search-input">Search by title</FormLabel>
+                    <FormLabel htmlFor="header-search-input">
+                      Search by title or ingredient
+                    </FormLabel>
 
                     <FormInput
                       ref={inputRef}

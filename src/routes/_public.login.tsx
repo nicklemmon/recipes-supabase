@@ -11,6 +11,7 @@ import { PageBody } from '../components/page-body'
 import { PageHeading } from '../components/page-heading'
 import { Stack } from '../components/stack'
 import { title } from '../helpers/dom'
+import { toErrorMessage } from '../helpers/errors'
 import { signIn } from '../api/auth'
 
 const FALLBACK_ROUTE = '/' as const
@@ -60,7 +61,7 @@ function RouteComponent() {
       await navigate({ to: search.redirect || FALLBACK_ROUTE })
     } catch (err) {
       setLoginStatus('idle')
-      toast.error(String(err))
+      toast.error(toErrorMessage(err, 'Could not log you in. Try again.'))
 
       console.error(err)
     }
@@ -79,7 +80,7 @@ function RouteComponent() {
               <FormLabel htmlFor="email-input">Email</FormLabel>
 
               <FormInput
-                type="text"
+                type="email"
                 autoComplete="username"
                 id="email-input"
                 name="email"

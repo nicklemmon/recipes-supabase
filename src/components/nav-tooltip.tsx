@@ -11,9 +11,7 @@ export function NavTooltipTrigger({
 }: {
   as: React.ComponentProps<typeof Tooltip.Trigger>['render']
 }) {
-  return (
-    <Tooltip.Trigger render={as} className="flex size-8 items-center justify-center select-none" />
-  )
+  return <Tooltip.Trigger render={as} className="flex items-center justify-center select-none" />
 }
 
 /** Popup content for a nav bar tooltip */
