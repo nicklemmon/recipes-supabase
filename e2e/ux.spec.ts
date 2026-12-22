@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+import { signIn } from './helpers'
+
+const EDIT_PATH = '/recipes/desserts/cookies/chocolate-chip-cookies/edit'
+
+test('header buttons show a ring when focused from the keyboard', async ({ page }) => {
+  await page.goto('/')
+
+  const search = page.getByRole('button', { name: 'Search' })
+  await expect(search).toBeVisible()
+  // The ring is the only box shadow 3px wide with no offset or blur
+  await expect(search).not.toHaveCSS('box-shadow', /0px 0px 0px 3px/)
+
+  await page.getByRole('link', { name: 'Log in' }).focus()
+  await page.keyboard.press('Tab')
+
+  await expect(search).toBeFocused()
+  await expect(search).toHaveCSS('box-shadow', /0px 0px 0px 3px/)
+})
+
+test('the browser back button asks before losing changes', async ({ page }) => {
+  await signIn(page)
+  await page.goto(EDIT_PATH.replace('/edit', '/view'))
+  await page.getByRole('link', { name: 'Edit' }).click()
+  await page.getByLabel('Title').fill('Better Cookies')
+
+  await page.goBack()
+  await page.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(page.getByLabel('Title')).toHaveValue('Better Cookies')
+
+  await page.getByRole('button', { name: 'Save recipe' }).click()
+  await expect(page).toHaveURL(/\/view/)
+  await expect(page.getByRole('heading', { name: 'Better Cookies' })).toBeVisible()
+})
+
+test('moving a recipe to another category needs a subcategory choice', async ({ page }) => {
+  await signIn(page)
+  await page.goto(EDIT_PATH)
+  await page.getByLabel('Category', { exact: true }).selectOption('2')
+
+  await expect(page.getByLabel('Subcategory')).toHaveValue('')
+  await page.getByRole('button', { name: 'Save recipe' }).click()
+  await expect(page).toHaveURL(/\/edit/)
+})

@@ -108,6 +108,7 @@ function RouteComponent() {
   )
   const { data: dietaryPreferences } = useSuspenseQuery(dietaryPreferencesQueryOptions)
   const { from } = Route.useSearch()
+  const { session } = Route.useRouteContext()
   const [delStatus, setDelStatus] = useState<'pending' | 'idle'>('idle')
   const [cookingMode, setCookingMode] = useState(false)
   const navigate = useNavigate()
@@ -191,62 +192,64 @@ function RouteComponent() {
               </FormControl>
             ) : null}
 
-            <Inline spacing="sm">
-              <PageEditLink
-                to="/recipes/$category/$subcategory/$recipe/edit"
-                params={{
-                  category: categorySlug,
-                  subcategory: subcategorySlug,
-                  recipe: recipe.slug,
-                }}
-              >
-                Edit
-              </PageEditLink>
+            {session ? (
+              <Inline spacing="sm">
+                <PageEditLink
+                  to="/recipes/$category/$subcategory/$recipe/edit"
+                  params={{
+                    category: categorySlug,
+                    subcategory: subcategorySlug,
+                    recipe: recipe.slug,
+                  }}
+                >
+                  Edit
+                </PageEditLink>
 
-              <Drawer.Root>
-                <Drawer.Trigger asChild>
-                  <PageDeleteButton>Delete</PageDeleteButton>
-                </Drawer.Trigger>
+                <Drawer.Root>
+                  <Drawer.Trigger asChild>
+                    <PageDeleteButton>Delete</PageDeleteButton>
+                  </Drawer.Trigger>
 
-                <Drawer.Portal>
-                  <Drawer.Overlay className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-lg" />
-                  <Drawer.Content className="bg-gray-100 dark:bg-slate-900 fixed bottom-0 left-0 right-0 outline-none">
-                    <div className="h-[85vh] md:h-[50vh] py-8 bg-white dark:bg-slate-800">
-                      <Container>
-                        <Stack>
-                          <Drawer.Title asChild>
-                            <h3 className="font-bold text-slate-800 dark:text-slate-100 text-xl">
-                              Confirm deletion
-                            </h3>
-                          </Drawer.Title>
+                  <Drawer.Portal>
+                    <Drawer.Overlay className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-lg" />
+                    <Drawer.Content className="bg-gray-100 dark:bg-slate-900 fixed bottom-0 left-0 right-0 outline-none">
+                      <div className="h-[85vh] md:h-[50vh] py-8 bg-white dark:bg-slate-800">
+                        <Container>
+                          <Stack>
+                            <Drawer.Title asChild>
+                              <h3 className="font-bold text-slate-800 dark:text-slate-100 text-xl">
+                                Confirm deletion
+                              </h3>
+                            </Drawer.Title>
 
-                          <p className="text-slate-600 dark:text-slate-400">
-                            Are you sure you want to delete{' '}
-                            <span className="font-semibold">{recipe.title}</span>? This cannot be
-                            undone.
-                          </p>
+                            <p className="text-slate-600 dark:text-slate-400">
+                              Are you sure you want to delete{' '}
+                              <span className="font-semibold">{recipe.title}</span>? This cannot be
+                              undone.
+                            </p>
 
-                          <Inline spacing="sm">
-                            <Button
-                              onClick={() => handleDelete(recipe.id, recipe.title)}
-                              loading={delStatus === 'pending'}
-                            >
-                              Delete
-                            </Button>
-
-                            <Drawer.Close asChild>
-                              <Button variant="secondary" disabled={delStatus === 'pending'}>
-                                Cancel
+                            <Inline spacing="sm">
+                              <Button
+                                onClick={() => handleDelete(recipe.id, recipe.title)}
+                                loading={delStatus === 'pending'}
+                              >
+                                Delete
                               </Button>
-                            </Drawer.Close>
-                          </Inline>
-                        </Stack>
-                      </Container>
-                    </div>
-                  </Drawer.Content>
-                </Drawer.Portal>
-              </Drawer.Root>
-            </Inline>
+
+                              <Drawer.Close asChild>
+                                <Button variant="secondary" disabled={delStatus === 'pending'}>
+                                  Cancel
+                                </Button>
+                              </Drawer.Close>
+                            </Inline>
+                          </Stack>
+                        </Container>
+                      </div>
+                    </Drawer.Content>
+                  </Drawer.Portal>
+                </Drawer.Root>
+              </Inline>
+            ) : null}
           </Stack>
         </PageActions>
       </PageHeader>

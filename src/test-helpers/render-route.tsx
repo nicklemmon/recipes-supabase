@@ -8,6 +8,7 @@ import {
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { routeTree } from '../route-tree.gen'
 import { ThemeProvider } from '../hooks/use-theme'
+import { routerDefaults } from '../helpers/router-defaults'
 import { createAppQueryClient } from '../queries/query-client'
 
 type RenderRouteResult = RenderResult & { router: AnyRouter; queryClient: QueryClient }
@@ -25,6 +26,7 @@ export async function renderRoute(
   const history = createMemoryHistory({ initialEntries: [path] })
   const router = createRouter({
     routeTree,
+    ...routerDefaults,
     history,
     defaultPendingMs: 0,
     defaultPreloadStaleTime: 0,

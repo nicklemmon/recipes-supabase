@@ -35,11 +35,23 @@ function wantsSingle(request: Request) {
   return accept.includes('application/vnd.pgrst.object+json')
 }
 
+/**
+ * Whether the request carries a user's token. Signed-out requests send the public client key.
+ * Like the real access rules, writes from signed-out visitors change no rows and give no error.
+ */
+function isSignedIn(request: Request) {
+  return request.headers.get('Authorization') !== `Bearer ${env.supabaseClientKey}`
+}
+
 function respondRows<T extends object>(request: Request, rows: T[]) {
   if (wantsSingle(request)) {
     if (rows.length === 0) {
       return HttpResponse.json(
-        { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' },
+        {
+          code: 'PGRST116',
+          message: 'JSON object requested, multiple (or no) rows returned',
+          details: 'The result contains 0 rows',
+        },
         { status: 406 },
       )
     }
@@ -93,10 +105,9 @@ export const handlers = [
   http.delete(`${supabaseUrl}/rest/v1/recipes`, ({ request }) => {
     const url = new URL(request.url)
     const id = eqParam(url.searchParams.get('id'))
-    if (id) {
-      recipes = recipes.filter((r) => r.id !== Number(id))
-    }
-    return new HttpResponse(null, { status: 204 })
+    const deleted = isSignedIn(request) ? recipes.filter((r) => String(r.id) === id) : []
+    recipes = recipes.filter((r) => !deleted.includes(r))
+    return respondRows(request, deleted)
   }),
 
   http.post(`${supabaseUrl}/rest/v1/recipes`, async ({ request }) => {
@@ -115,6 +126,7 @@ export const handlers = [
     const url = new URL(request.url)
     const id = eqParam(url.searchParams.get('id'))
     const body = (await request.json()) as Partial<Recipe>
+    if (!isSignedIn(request)) return respondRows(request, [])
     recipes = recipes.map((r) => (String(r.id) === id ? { ...r, ...body } : r))
     const updated = recipes.filter((r) => String(r.id) === id)
     return respondRows(request, updated)

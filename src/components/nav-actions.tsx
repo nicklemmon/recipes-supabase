@@ -10,7 +10,7 @@ export function NavButton({ className, ...props }: React.ComponentProps<typeof B
       variant="secondary"
       className={cn(
         'h-auto font-medium cursor-pointer rounded-lg p-2 shadow-md shadow-indigo-200 dark:shadow-zinc-900',
-        'focus-visible:ring-0',
+        'focus-visible:ring-indigo-700 dark:focus-visible:ring-indigo-400',
         className,
       )}
       {...props}
