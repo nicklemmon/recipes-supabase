@@ -52,7 +52,24 @@ test('the signed-in header fits on one line', async ({ page }) => {
   const first = await page.getByRole('link', { name: 'Add recipe' }).boundingBox()
   const last = await page.getByRole('link', { name: 'Log out' }).boundingBox()
 
+  const siteName = await page.getByRole('link', { name: 'Lemfamy Recipes' }).boundingBox()
+
   expect(first?.y).toBe(last?.y)
+  // Two lines of text would be 40px tall
+  expect(siteName?.height).toBeLessThan(30)
   expect(first?.width).toBeGreaterThanOrEqual(44)
   expect(last!.x + last!.width).toBeLessThanOrEqual(360)
+})
+
+test('searching again from the results page keeps focus in the search box', async ({ page }) => {
+  await page.goto('/recipes/list?s=chip')
+
+  const input = page.getByRole('searchbox')
+  await input.fill('spaghetti')
+  await input.press('Enter')
+  await expect(page.getByRole('link', { name: 'Spaghetti' })).toBeVisible()
+  await expect(input).toBeFocused()
+
+  await page.goBack()
+  await expect(input).toHaveValue('chip')
 })

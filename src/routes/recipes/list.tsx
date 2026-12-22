@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -75,11 +76,20 @@ function ResultsFor({ searchStr }: { searchStr: string }) {
 
 function SearchForm({ searchStr }: { searchStr: string }) {
   const navigate = Route.useNavigate()
+  const [value, setValue] = useState(searchStr)
+  const [shownSearch, setShownSearch] = useState(searchStr)
+
+  // Show the new search after going back or forward. A `key` would do this too, but it rebuilds
+  // the input, which loses keyboard focus.
+  if (searchStr !== shownSearch) {
+    setShownSearch(searchStr)
+    setValue(searchStr)
+  }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    const s = String(new FormData(e.currentTarget).get('s')).trim()
+    const s = value.trim()
 
     navigate({ search: { s: s || undefined } })
   }
@@ -95,7 +105,8 @@ function SearchForm({ searchStr }: { searchStr: string }) {
             id="list-search-input"
             name="s"
             autoComplete="off"
-            defaultValue={searchStr}
+            value={value}
+            onChange={(e) => setValue(e.currentTarget.value)}
           />
           <Button type="submit" className="h-10">
             Search
@@ -157,7 +168,7 @@ function RouteComponent() {
 
       <PageBody>
         <Stack spacing="lg">
-          <SearchForm key={searchStr} searchStr={searchStr} />
+          <SearchForm searchStr={searchStr} />
 
           {recipesWithSlugs.length === 0 ? (
             <p className="text-slate-600 dark:text-zinc-400">

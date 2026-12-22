@@ -69,6 +69,12 @@ describe('Recipe search results', () => {
     expect(await screen.findByText(/no recipes found/)).toBeInTheDocument()
   })
 
+  it('finds nothing when the search has only symbols', async () => {
+    await renderRoute(`/recipes/list?s=${encodeURIComponent('***')}`)
+
+    expect(await screen.findByText(/no recipes found/)).toBeInTheDocument()
+  })
+
   it('searches again from the results page', async () => {
     const user = userEvent.setup()
     await renderRoute('/recipes/list?s=zzz')

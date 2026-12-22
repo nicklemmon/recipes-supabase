@@ -5,6 +5,9 @@ import { type NewRecipe, Recipe, RecipeSchema } from '../types/recipes'
 
 const RECIPES_TABLE_ID = 'recipes'
 
+/** The Postgres error code for a write that the database's access rules block */
+const PERMISSION_DENIED_CODE = '42501'
+
 /**
  * Splits a search into words. Characters with a special meaning in a filter or a LIKE pattern
  * separate words too, so people cannot break the query by typing them.
@@ -25,6 +28,11 @@ export async function getRecipes({
   search?: string
   onlyFavorites?: boolean
 } = {}) {
+  const searchWords = toSearchWords(search)
+
+  // A search made only of symbols has no words to look for, so nothing can match
+  if (search?.trim() && searchWords.length === 0) return []
+
   let query = supabase.from(RECIPES_TABLE_ID).select('*')
 
   if (categoryId) {
@@ -37,7 +45,7 @@ export async function getRecipes({
 
   // Every word must appear in the title or the ingredients. Separate `or` filters are combined
   // with "and".
-  for (const word of toSearchWords(search)) {
+  for (const word of searchWords) {
     query = query.or(`title.ilike."%${word}%",ingredients_md.ilike."%${word}%"`)
   }
 
@@ -85,14 +93,16 @@ export async function getRecipe(id: number) {
 
 /** Adds a recipe and returns the created recipe */
 export async function addRecipe(recipe: NewRecipe) {
-  const res = await supabase
-    .from(RECIPES_TABLE_ID)
-    .insert([recipe])
-    .select()
-    .single()
-    .throwOnError()
+  const { data, error } = await supabase.from(RECIPES_TABLE_ID).insert([recipe]).select().single()
 
-  return RecipeSchema.parse(res.data)
+  // Unlike updates and deletes, a blocked insert reports an error
+  if (error?.code === PERMISSION_DENIED_CODE) {
+    throw new UserFacingError('The recipe was not added. Log in and try again.', { cause: error })
+  }
+
+  if (error) throw error
+
+  return RecipeSchema.parse(data)
 }
 
 /**

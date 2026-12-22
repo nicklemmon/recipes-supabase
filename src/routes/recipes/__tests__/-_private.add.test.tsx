@@ -126,6 +126,23 @@ describe('Add recipe route', () => {
     expect(await screen.findByText(/title needs at least one letter/)).toBeInTheDocument()
   })
 
+  it('says to log in when the database blocks the new recipe', async () => {
+    server.use(
+      http.post(`${supabaseUrl}/rest/v1/recipes`, () =>
+        HttpResponse.json(
+          { code: '42501', message: 'new row violates row-level security policy' },
+          { status: 401 },
+        ),
+      ),
+    )
+    await renderRoute('/recipes/add')
+
+    await screen.findByRole('heading', { name: 'Add recipe' })
+    await fillOutForm()
+
+    expect(await screen.findByText(/was not added\. Log in and try again\./)).toBeInTheDocument()
+  })
+
   it('labels the dietary preferences field', async () => {
     await renderRoute('/recipes/add')
 
