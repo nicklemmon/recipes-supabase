@@ -21,7 +21,7 @@
     "qa": "concurrently --group --names lint,types,test,build \"npm run lint\" \"npm run type-check\" \"npm run test\" \"npm run build\""
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-query-devtools": "5.108.7",
@@ -37,11 +37,11 @@
     "concurrently": "10.1.0",
     "happy-dom": "21.0.4",
     "msw": "2.15.0",
-    "oxlint": "1.97.0",
+    "oxlint": "1.98.0",
     "prettier": "3.10.3",
-    "supabase": "3.6.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.4",
+    "supabase": "3.7.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
     "vite-plugin-compression2": "2.5.4",
     "vitest": "4.1.11"
   },
