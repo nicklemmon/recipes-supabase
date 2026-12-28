@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Tooltip } from '@base-ui/react/tooltip'
+// oxlint-disable-next-line no-restricted-imports -- Measures truncation with a ResizeObserver
 import { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../helpers/dom'
 import { NavTooltipBody } from './nav-tooltip'
@@ -9,7 +10,10 @@ type TableLinkProps = {
   children: string
 } & Omit<LinkProps<'a'>, 'children'>
 
-/** Truncated recipe link that shows the full title on hover or keyboard focus. */
+/**
+ * Recipe link. Long titles wrap on phones. On wider screens they are cut short, and hover or
+ * keyboard focus shows the full title.
+ */
 export function TableLink({ className, children, ...props }: TableLinkProps) {
   const tooltipId = useId()
   const titleRef = useRef<HTMLSpanElement>(null)
@@ -44,7 +48,10 @@ export function TableLink({ className, children, ...props }: TableLinkProps) {
       aria-describedby={isTruncated ? tooltipId : undefined}
       {...props}
     >
-      <span ref={titleRef} className="min-w-0 flex-initial truncate">
+      <span
+        ref={titleRef}
+        className="min-w-0 flex-initial truncate max-md:whitespace-normal max-md:wrap-anywhere"
+      >
         {children}
       </span>
     </Link>

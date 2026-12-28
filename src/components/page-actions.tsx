@@ -11,7 +11,12 @@ const ACTION_ICON_SIZE = 16
 
 /** Re-usable/consistent wrapper for page actions */
 export function PageActions({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('flex items-end justify-between gap-2 w-full', className)} {...props} />
+  return (
+    <div
+      className={cn('flex flex-wrap items-center justify-between gap-2 w-full', className)}
+      {...props}
+    />
+  )
 }
 
 /** Link styled as a button for navigating back to a previous page */
@@ -21,7 +26,7 @@ export function PageBackLink({
   ...props
 }: { className?: string; children?: React.ReactNode } & LinkProps<'a'>) {
   return (
-    <Button asChild variant="secondary" size="sm">
+    <Button asChild variant="secondary">
       <Link className={cn(pageActionClasses(), className)} {...props}>
         <Inline spacing="sm" align="center">
           <ArrowLeft size={ACTION_ICON_SIZE} />

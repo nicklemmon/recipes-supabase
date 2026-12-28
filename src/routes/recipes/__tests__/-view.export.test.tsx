@@ -8,6 +8,7 @@ const VIEW_PATH = '/recipes/desserts/cookies/chocolate-chip-cookies/view'
 describe('Exporting a recipe', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('downloads the recipe as a Markdown file named after the recipe', async () => {
@@ -55,6 +56,5 @@ describe('Exporting a recipe', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Print / Save as PDF' }))
 
     expect(print).toHaveBeenCalledTimes(1)
-    vi.unstubAllGlobals()
   })
 })

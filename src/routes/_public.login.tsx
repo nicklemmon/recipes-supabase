@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 import { toast } from 'sonner'
@@ -11,6 +11,7 @@ import { PageBody } from '../components/page-body'
 import { PageHeading } from '../components/page-heading'
 import { Stack } from '../components/stack'
 import { title } from '../helpers/dom'
+import { toErrorMessage } from '../helpers/errors'
 import { signIn } from '../api/auth'
 
 const FALLBACK_ROUTE = '/' as const
@@ -31,7 +32,6 @@ export const Route = createFileRoute('/_public/login')({
 
 function RouteComponent() {
   const [loginStatus, setLoginStatus] = useState<'idle' | 'loading'>('idle')
-  const router = useRouter()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
 
@@ -55,22 +55,13 @@ function RouteComponent() {
 
       const res = await signIn({ email, password })
 
-      router.update({
-        context: {
-          ...router.options.context,
-          user: res.user,
-          session: res.session,
-        },
-      })
-
-      await router.invalidate()
-
+      // Navigating runs the root route's beforeLoad again, which picks up the new session
       toast.success(`Signed in as ${res.user.email}`)
 
       await navigate({ to: search.redirect || FALLBACK_ROUTE })
     } catch (err) {
       setLoginStatus('idle')
-      toast.error(String(err))
+      toast.error(toErrorMessage(err, 'Could not log you in. Try again.'))
 
       console.error(err)
     }
@@ -89,7 +80,7 @@ function RouteComponent() {
               <FormLabel htmlFor="email-input">Email</FormLabel>
 
               <FormInput
-                type="text"
+                type="email"
                 autoComplete="username"
                 id="email-input"
                 name="email"

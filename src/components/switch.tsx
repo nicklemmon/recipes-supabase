@@ -1,4 +1,4 @@
-import * as React from 'react'
+import type { ComponentProps } from 'react'
 import { cn } from '../helpers/dom'
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 
@@ -7,7 +7,7 @@ export function Switch({
   defaultChecked,
   className,
   ...props
-}: React.ComponentProps<typeof BaseSwitch.Root>) {
+}: ComponentProps<typeof BaseSwitch.Root>) {
   return (
     <BaseSwitch.Root
       defaultChecked={defaultChecked}
