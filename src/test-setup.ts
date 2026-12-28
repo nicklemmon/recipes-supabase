@@ -4,7 +4,7 @@ import { server } from './test-helpers/msw/server'
 import { resetRecipeStore } from './test-helpers/msw/handlers'
 
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'error' })
+  server.listen({ onUnhandledFrame: 'error' })
 })
 
 beforeEach(() => {

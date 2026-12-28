@@ -12,6 +12,11 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       environment: 'happy-dom',
+      // happy-dom sends a CORS preflight before each Supabase request. MSW 3 intercepts it and has
+      // no handler for it, so the real request would never be sent.
+      environmentOptions: {
+        happyDOM: { settings: { fetch: { disableSameOriginPolicy: true } } },
+      },
       setupFiles: ['./src/test-setup.ts'],
       // e2e/ holds Playwright tests. Agent worktrees in .claude/ hold full copies of the repo.
       exclude: [...configDefaults.exclude, 'e2e/**', '.claude/**'],

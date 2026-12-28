@@ -50,7 +50,7 @@ async function enableMocking() {
   if (import.meta.env.VITE_API_MOCKING !== 'true') return
 
   const { worker } = await import('./mocks/browser')
-  await worker.start({ onUnhandledRequest: 'bypass', quiet: true })
+  await worker.start({ onUnhandledFrame: 'bypass', quiet: true })
 }
 
 const rootElement = document.getElementById('app')!
