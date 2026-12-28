@@ -1,9 +1,13 @@
 type RecipeTableSkeletonProps = {
   showDietaryPref?: boolean
+  showActions?: boolean
 }
 
 /** Loading placeholder row for the recipes table */
-export function RecipeTableSkeleton({ showDietaryPref = true }: RecipeTableSkeletonProps) {
+export function RecipeTableSkeleton({
+  showDietaryPref = true,
+  showActions = false,
+}: RecipeTableSkeletonProps) {
   return (
     <tr className="border-b border-slate-200 dark:border-zinc-800 animate-pulse">
       <td className="p-4">
@@ -22,6 +26,11 @@ export function RecipeTableSkeleton({ showDietaryPref = true }: RecipeTableSkele
           ))}
         </div>
       </td>
+      {showActions && (
+        <td className="px-1.5 py-2">
+          <div className="ml-auto size-11 md:pointer-fine:size-8 bg-gray-200 dark:bg-zinc-800 rounded-lg" />
+        </td>
+      )}
     </tr>
   )
 }
