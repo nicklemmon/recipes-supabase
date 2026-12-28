@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useIsAuthenticated } from '../../hooks/use-is-authenticated'
-import { RecipeTableActions } from '../../components/recipe-table-actions'
+import { RecipeEditLink } from '../../components/recipe-edit-link'
 import { SrOnly } from '../../components/sr-only'
 import { PageHeader } from '../../components/page-header'
 import { PageHeading } from '../../components/page-heading'
@@ -41,24 +41,26 @@ export const Route = createFileRoute('/recipes/favorites')({
 })
 
 function FavoritesPending() {
+  const showActions = useIsAuthenticated()
+
   return (
     <div>
       <PageHeader>
         <PageHeading>Favorites</PageHeading>
       </PageHeader>
       <PageBody>
-        <RecipeTablePending />
+        <RecipeTablePending showActions={showActions} />
       </PageBody>
     </div>
   )
 }
 
 function RouteComponent() {
+  const canEdit = useIsAuthenticated()
   const { data: recipes } = useSuspenseQuery(recipesQueryOptions({ onlyFavorites: true }))
   const { data: categories } = useSuspenseQuery(categoriesQueryOptions)
   const { data: subCategories } = useSuspenseQuery(subcategoriesQueryOptions())
   const { data: dietaryPreferences } = useSuspenseQuery(dietaryPreferencesQueryOptions)
-  const canEdit = useIsAuthenticated()
 
   // Recipes whose category or subcategory can't be found have no URL, so they are left out
   const recipesWithSlugs = recipes.flatMap((recipe) => {
@@ -76,34 +78,51 @@ function RouteComponent() {
     <div>
       <PageHeader>
         <PageHeading>Favorites</PageHeading>
+        <p className="text-slate-700 dark:text-zinc-300">Recipes rated 5 stars</p>
       </PageHeader>
 
       <PageBody>
         {recipesWithSlugs.length === 0 ? (
-          <p className="text-slate-700 dark:text-slate-300">No favorite recipes yet.</p>
+          <p className="text-slate-700 dark:text-zinc-300">
+            No favorite recipes yet. Rate a recipe 5 stars to see it here.
+          </p>
         ) : (
-          <div className="border border-x-0 border-slate-200 dark:border-slate-700">
-            <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-slate-300">
+          <div className="border border-x-0 border-slate-200 dark:border-zinc-700">
+            <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-zinc-300">
               <caption className="sr-only">Recipes</caption>
 
-              <thead className="border-b-2 border-slate-200 dark:border-slate-700">
+              <thead className="border-b-2 border-slate-200 dark:border-zinc-700">
                 <tr>
-                  <th className="md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
-                  <th className="font-medium p-4 hidden md:table-cell dark:text-slate-200">
+                  <th
+                    className={cn(
+                      !canEdit && 'w-[65%]',
+                      'md:w-[45%] font-medium p-4 dark:text-zinc-200',
+                    )}
+                  >
+                    Recipe
+                  </th>
+                  <th className="font-medium p-4 hidden md:table-cell dark:text-zinc-200">
                     Dietary pref.
                   </th>
-                  <th className="w-25 md:w-auto font-medium p-4 text-right dark:text-slate-200">
+                  <th
+                    className={cn(
+                      canEdit && 'w-25 md:w-auto',
+                      'font-medium p-4 text-right dark:text-zinc-200',
+                    )}
+                  >
                     Rating
                   </th>
-                  <th className={cn(canEdit ? 'w-24' : 'w-14', 'px-2')}>
-                    <SrOnly>Actions</SrOnly>
-                  </th>
+                  {canEdit && (
+                    <th className="w-14">
+                      <SrOnly>Actions</SrOnly>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {recipesWithSlugs.map((recipe) => {
                   return (
-                    <tr key={recipe.id} className="border-b border-slate-200 dark:border-slate-800">
+                    <tr key={recipe.id} className="border-b border-slate-200 dark:border-zinc-800">
                       <td className="p-4 max-w-0">
                         <TableLink
                           to="/recipes/$category/$subcategory/$recipe/view"
@@ -132,18 +151,18 @@ function RouteComponent() {
                         <RecipeRating rating={recipe.rating} compactOnMobile />
                       </td>
 
-                      <td className="px-2 py-4">
-                        <RecipeTableActions
-                          recipeTitle={recipe.title}
-                          params={{
-                            category: recipe.categorySlug,
-                            subcategory: recipe.subCategorySlug,
-                            recipe: recipe.slug,
-                          }}
-                          from="favorites"
-                          canEdit={canEdit}
-                        />
-                      </td>
+                      {canEdit && (
+                        <td className="px-1.5 py-2 text-right">
+                          <RecipeEditLink
+                            recipeTitle={recipe.title}
+                            params={{
+                              category: recipe.categorySlug,
+                              subcategory: recipe.subCategorySlug,
+                              recipe: recipe.slug,
+                            }}
+                          />
+                        </td>
+                      )}
                     </tr>
                   )
                 })}

@@ -9,9 +9,10 @@ import { toast } from 'sonner'
 import { deleteRecipe } from '../../../../../api/recipes'
 import { DEVICE_CAN_SLEEP } from '../../../../../constants/device'
 import { title } from '../../../../../helpers/dom'
+import { toErrorMessage } from '../../../../../helpers/errors'
 import { Inline } from '../../../../../components/inline'
 import { RecipeRating } from '../../../../../components/recipe-rating'
-import { EmptyCell } from '../../../../../components/empty-cell'
+import { RecipeSource } from '../../../../../components/recipe-source'
 import {
   PageActions,
   PageBackLink,
@@ -28,7 +29,6 @@ import { Stack } from '../../../../../components/stack'
 import { RecipeDetailPending } from '../../../../../components/recipe-detail-pending'
 import { toLegibleDate } from '../../../../../helpers/date'
 import { useWakeLock } from '../../../../../hooks/use-wake-lock'
-import { FormControl } from '../../../../../components/form-control'
 import { FormLabel } from '../../../../../components/form-label'
 import { DietaryPreferenceTag } from '../../../../../components/dietary-preference-tag'
 import { findDietaryPrefLabel } from '../../../../../helpers/dietary-preferences'
@@ -44,6 +44,8 @@ const md = markdownit({
 
 const SearchSchema = z.object({
   from: z.string().default('category'),
+  /** The search to go back to, when `from` is "search" */
+  s: z.string().optional(),
 })
 
 export const Route = createFileRoute('/recipes/$category/$subcategory/$recipe/view')({
@@ -107,7 +109,8 @@ function RouteComponent() {
     }),
   )
   const { data: dietaryPreferences } = useSuspenseQuery(dietaryPreferencesQueryOptions)
-  const { from } = Route.useSearch()
+  const { from, s: searchStr } = Route.useSearch()
+  const { session } = Route.useRouteContext()
   const [delStatus, setDelStatus] = useState<'pending' | 'idle'>('idle')
   const [cookingMode, setCookingMode] = useState(false)
   const navigate = useNavigate()
@@ -149,7 +152,7 @@ function RouteComponent() {
     } catch (err) {
       setDelStatus('idle')
 
-      toast.error('Failed to delete recipe')
+      toast.error(toErrorMessage(err, 'Could not delete the recipe. Try again.'))
 
       console.error(err)
     }
@@ -163,34 +166,42 @@ function RouteComponent() {
         <PageHeading>{recipe.title}</PageHeading>
 
         <PageActions>
-          <div className="w-full">
-            {from === 'favorites' ? (
-              <PageBackLink to="/recipes/favorites">Back to favorites</PageBackLink>
-            ) : (
-              <PageBackLink
-                to="/recipes/$category/$subcategory"
-                params={{
-                  category: categorySlug,
-                  subcategory: subcategorySlug,
-                }}
-              >
-                Back to {subcategory.title}
-              </PageBackLink>
-            )}
-          </div>
+          {from === 'favorites' ? (
+            <PageBackLink to="/recipes/favorites">Back to favorites</PageBackLink>
+          ) : from === 'search' ? (
+            <PageBackLink to="/recipes/list" search={{ s: searchStr }}>
+              Back to search results
+            </PageBackLink>
+          ) : (
+            <PageBackLink
+              to="/recipes/$category/$subcategory"
+              params={{
+                category: categorySlug,
+                subcategory: subcategorySlug,
+              }}
+            >
+              Back to {subcategory.title}
+            </PageBackLink>
+          )}
 
-          <Stack align="right">
-            {DEVICE_CAN_SLEEP ? (
-              <FormControl className="items-end">
+          {DEVICE_CAN_SLEEP ? (
+            <Inline spacing="sm" className="md:ml-auto">
+              <div>
                 <FormLabel htmlFor="prevent-sleep-toggle">Cooking mode</FormLabel>
-                <Switch
-                  id="prevent-sleep-toggle"
-                  checked={cookingMode}
-                  onCheckedChange={setCookingMode}
-                />
-              </FormControl>
-            ) : null}
+                <div id="prevent-sleep-hint" className="text-xs text-slate-600 dark:text-zinc-400">
+                  Keeps the screen on
+                </div>
+              </div>
+              <Switch
+                id="prevent-sleep-toggle"
+                aria-describedby="prevent-sleep-hint"
+                checked={cookingMode}
+                onCheckedChange={setCookingMode}
+              />
+            </Inline>
+          ) : null}
 
+          {session ? (
             <Inline spacing="sm">
               <PageEditLink
                 to="/recipes/$category/$subcategory/$recipe/edit"
@@ -210,17 +221,17 @@ function RouteComponent() {
 
                 <Drawer.Portal>
                   <Drawer.Overlay className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-lg" />
-                  <Drawer.Content className="bg-gray-100 dark:bg-slate-900 fixed bottom-0 left-0 right-0 outline-none">
-                    <div className="h-[85vh] md:h-[50vh] py-8 bg-white dark:bg-slate-800">
+                  <Drawer.Content className="bg-gray-100 dark:bg-zinc-900 fixed bottom-0 left-0 right-0 outline-none">
+                    <div className="h-[85vh] md:h-[50vh] py-8 bg-white dark:bg-zinc-800">
                       <Container>
                         <Stack>
                           <Drawer.Title asChild>
-                            <h3 className="font-bold text-slate-800 dark:text-slate-100 text-xl">
+                            <h3 className="font-bold text-slate-800 dark:text-zinc-100 text-xl">
                               Confirm deletion
                             </h3>
                           </Drawer.Title>
 
-                          <p className="text-slate-600 dark:text-slate-400">
+                          <p className="text-slate-600 dark:text-zinc-400">
                             Are you sure you want to delete{' '}
                             <span className="font-semibold">{recipe.title}</span>? This cannot be
                             undone.
@@ -228,6 +239,7 @@ function RouteComponent() {
 
                           <Inline spacing="sm">
                             <Button
+                              variant="destructive"
                               onClick={() => handleDelete(recipe.id, recipe.title)}
                               loading={delStatus === 'pending'}
                             >
@@ -247,7 +259,7 @@ function RouteComponent() {
                 </Drawer.Portal>
               </Drawer.Root>
             </Inline>
-          </Stack>
+          ) : null}
         </PageActions>
       </PageHeader>
 
@@ -256,23 +268,23 @@ function RouteComponent() {
           <div>
             <Stack>
               <Stack spacing="xs">
-                <h2 className="text-lg md:text-2xl font-bold text-slate-700 dark:text-slate-200">
+                <h2 className="text-lg md:text-2xl font-bold text-slate-700 dark:text-zinc-200">
                   Ingredients
                 </h2>
 
                 <div
-                  className="prose dark:prose-invert text-slate-600 dark:text-slate-400"
+                  className="prose dark:prose-invert text-slate-600 dark:text-zinc-400"
                   dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(ingredients) }}
                 />
               </Stack>
 
               <Stack spacing="xs">
-                <h2 className="text-lg md:text-2xl font-bold text-slate-700 dark:text-slate-200">
+                <h2 className="text-lg md:text-2xl font-bold text-slate-700 dark:text-zinc-200">
                   Directions
                 </h2>
 
                 <div
-                  className="prose dark:prose-invert text-slate-600 dark:text-slate-400"
+                  className="prose dark:prose-invert text-slate-600 dark:text-zinc-400"
                   dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(directions) }}
                 />
               </Stack>
@@ -280,38 +292,38 @@ function RouteComponent() {
           </div>
 
           <div>
-            <div className="rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 p-4">
+            <div className="rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 p-4">
               <Stack spacing="sm">
                 <Stack spacing="xs">
-                  <div className="text-md font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-md font-semibold text-slate-900 dark:text-zinc-100">
                     Source
                   </div>
-                  <div className="text-slate-600 dark:text-slate-400">
-                    {recipe.source ? recipe.source : <EmptyCell label="No source" />}
+                  <div className="text-slate-600 dark:text-zinc-400">
+                    <RecipeSource source={recipe.source} />
                   </div>
                 </Stack>
 
                 <Stack spacing="xs">
-                  <div className="text-md font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-md font-semibold text-slate-900 dark:text-zinc-100">
                     Rating
                   </div>
-                  <div className="text-slate-600 dark:text-slate-400">
+                  <div className="text-slate-600 dark:text-zinc-400">
                     <RecipeRating rating={recipe.rating} />
                   </div>
                 </Stack>
 
                 <Stack spacing="xs">
-                  <div className="text-md font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-md font-semibold text-slate-900 dark:text-zinc-100">
                     Created at
                   </div>
-                  <div className="text-slate-600 dark:text-slate-400">
+                  <div className="text-slate-600 dark:text-zinc-400">
                     {toLegibleDate(recipe.created_at)}
                   </div>
                 </Stack>
 
                 {recipe.dietary_pref.length > 0 ? (
                   <Stack spacing="xs">
-                    <div className="text-md font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="text-md font-semibold text-slate-900 dark:text-zinc-100">
                       Dietary preferences
                     </div>
                     <Inline spacing="xs">

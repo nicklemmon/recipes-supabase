@@ -1,8 +1,8 @@
-import { useLoaderData } from '@tanstack/react-router'
+import { useRouteContext } from '@tanstack/react-router'
 
-/** Returns true when the root route loaded a signed-in Supabase session. */
+/** Returns true when the visitor is signed in */
 export function useIsAuthenticated() {
-  const { session } = useLoaderData({ from: '__root__' })
+  const { session } = useRouteContext({ from: '__root__' })
 
-  return Boolean(session.data.session)
+  return Boolean(session)
 }

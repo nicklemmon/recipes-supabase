@@ -1,8 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import { CATEGORIES, DIETARY_PREFERENCES, RECIPES, SUBCATEGORIES } from './fixtures'
 import type { Recipe } from '../../types/recipes'
+import { env } from '../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 /** Mutable recipe list so delete/add tests can change network responses. */
 let recipes = structuredClone(RECIPES)
@@ -20,13 +21,18 @@ function eqParam(value: string | null) {
   return value.startsWith('eq.') ? value.slice(3) : value
 }
 
-function ilikeContains(value: string | null) {
-  if (!value) return null
-  // PostgREST via supabase-js: title=ilike.%25chip%25 → "ilike.%chip%"
-  if (value.startsWith('ilike.')) {
-    return value.slice('ilike.'.length).replaceAll('%', '')
-  }
-  return value
+/**
+ * Applies PostgREST `or` filters such as `(title.ilike."%chip%",ingredients_md.ilike."%chip%")`.
+ * A row must match at least one condition in every filter.
+ */
+function matchesOrFilters(row: object, filters: string[]) {
+  const values = row as Record<string, unknown>
+
+  return filters.every((filter) =>
+    [...filter.matchAll(/(\w+)\.ilike\."%([^"]*)%"/g)].some(([, column, text]) =>
+      String(values[column]).toLowerCase().includes(text.toLowerCase()),
+    ),
+  )
 }
 
 function wantsSingle(request: Request) {
@@ -34,11 +40,23 @@ function wantsSingle(request: Request) {
   return accept.includes('application/vnd.pgrst.object+json')
 }
 
+/**
+ * Whether the request carries a user's token. Signed-out requests send the public client key.
+ * Like the real access rules, writes from signed-out visitors change no rows and give no error.
+ */
+function isSignedIn(request: Request) {
+  return request.headers.get('Authorization') !== `Bearer ${env.supabaseClientKey}`
+}
+
 function respondRows<T extends object>(request: Request, rows: T[]) {
   if (wantsSingle(request)) {
     if (rows.length === 0) {
       return HttpResponse.json(
-        { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' },
+        {
+          code: 'PGRST116',
+          message: 'JSON object requested, multiple (or no) rows returned',
+          details: 'The result contains 0 rows',
+        },
         { status: 406 },
       )
     }
@@ -75,27 +93,23 @@ export const handlers = [
     const categoryId = eqParam(url.searchParams.get('category_id'))
     const subcategoryId = eqParam(url.searchParams.get('subcategory_id'))
     const rating = eqParam(url.searchParams.get('rating'))
-    const titleSearch = ilikeContains(url.searchParams.get('title'))
+    const orFilters = url.searchParams.getAll('or')
 
     let rows: Recipe[] = recipes
     if (slug) rows = rows.filter((r) => r.slug === slug)
     if (categoryId) rows = rows.filter((r) => r.category_id === Number(categoryId))
     if (subcategoryId) rows = rows.filter((r) => r.subcategory_id === Number(subcategoryId))
     if (rating) rows = rows.filter((r) => r.rating === Number(rating))
-    if (titleSearch) {
-      const needle = titleSearch.toLowerCase()
-      rows = rows.filter((r) => r.title.toLowerCase().includes(needle))
-    }
+    rows = rows.filter((r) => matchesOrFilters(r, orFilters))
     return respondRows(request, rows)
   }),
 
   http.delete(`${supabaseUrl}/rest/v1/recipes`, ({ request }) => {
     const url = new URL(request.url)
     const id = eqParam(url.searchParams.get('id'))
-    if (id) {
-      recipes = recipes.filter((r) => r.id !== Number(id))
-    }
-    return new HttpResponse(null, { status: 204 })
+    const deleted = isSignedIn(request) ? recipes.filter((r) => String(r.id) === id) : []
+    recipes = recipes.filter((r) => !deleted.includes(r))
+    return respondRows(request, deleted)
   }),
 
   http.post(`${supabaseUrl}/rest/v1/recipes`, async ({ request }) => {
@@ -114,6 +128,7 @@ export const handlers = [
     const url = new URL(request.url)
     const id = eqParam(url.searchParams.get('id'))
     const body = (await request.json()) as Partial<Recipe>
+    if (!isSignedIn(request)) return respondRows(request, [])
     recipes = recipes.map((r) => (String(r.id) === id ? { ...r, ...body } : r))
     const updated = recipes.filter((r) => String(r.id) === id)
     return respondRows(request, updated)
