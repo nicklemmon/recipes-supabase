@@ -1,21 +1,38 @@
 import { z } from 'zod'
 import { supabase } from '../constants/supabase'
+import { UserFacingError } from '../helpers/errors'
 import { type NewRecipe, Recipe, RecipeSchema } from '../types/recipes'
 
 const RECIPES_TABLE_ID = 'recipes'
 
-/** Returns all recipes, optionally by category and subcategory */
+/** The Postgres error code for a write that the database's access rules block */
+const PERMISSION_DENIED_CODE = '42501'
+
+/**
+ * Splits a search into words. Characters with a special meaning in a filter or a LIKE pattern
+ * separate words too, so people cannot break the query by typing them.
+ */
+function toSearchWords(search = '') {
+  return search.split(/[\s%_*\\",()]+/).filter(Boolean)
+}
+
+/** Returns all recipes sorted by title (A to Z, ignoring case), optionally by category and subcategory */
 export async function getRecipes({
   categoryId,
   subcategoryId,
-  titleSearch,
+  search,
   onlyFavorites,
 }: {
   categoryId?: number
   subcategoryId?: number
-  titleSearch?: string
+  search?: string
   onlyFavorites?: boolean
 } = {}) {
+  const searchWords = toSearchWords(search)
+
+  // A search made only of symbols has no words to look for, so nothing can match
+  if (search?.trim() && searchWords.length === 0) return []
+
   let query = supabase.from(RECIPES_TABLE_ID).select('*')
 
   if (categoryId) {
@@ -26,8 +43,10 @@ export async function getRecipes({
     query = query.eq('subcategory_id', subcategoryId)
   }
 
-  if (titleSearch) {
-    query = query.ilike('title', `%${titleSearch}%`)
+  // Every word must appear in the title or the ingredients. Separate `or` filters are combined
+  // with "and".
+  for (const word of searchWords) {
+    query = query.or(`title.ilike."%${word}%",ingredients_md.ilike."%${word}%"`)
   }
 
   if (onlyFavorites) {
@@ -35,8 +54,12 @@ export async function getRecipes({
   }
 
   const res = await query.throwOnError()
+  const recipes = z.array(RecipeSchema).parse(res.data)
 
-  return z.array(RecipeSchema).parse(res.data)
+  // Sort here rather than in the query, so the order ignores case whatever the database collation is
+  return recipes.toSorted((a, b) =>
+    a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
+  )
 }
 
 /** Returns a single recipe by its slug, category ID, and subcategory ID */
@@ -70,26 +93,50 @@ export async function getRecipe(id: number) {
 
 /** Adds a recipe and returns the created recipe */
 export async function addRecipe(recipe: NewRecipe) {
-  const res = await supabase
-    .from(RECIPES_TABLE_ID)
-    .insert([recipe])
-    .select()
-    .single()
-    .throwOnError()
+  const { data, error } = await supabase.from(RECIPES_TABLE_ID).insert([recipe]).select().single()
 
-  return RecipeSchema.parse(res.data)
+  // Unlike updates and deletes, a blocked insert reports an error
+  if (error?.code === PERMISSION_DENIED_CODE) {
+    throw new UserFacingError('The recipe was not added. Log in and try again.', { cause: error })
+  }
+
+  if (error) throw error
+
+  return RecipeSchema.parse(data)
 }
 
-/** Updates a recipe */
+/**
+ * Throws when a write changed no rows. The database's access rules skip rows the user may not
+ * change without reporting an error, so an empty result is the only sign that nothing happened.
+ */
+function assertRowChanged(rows: unknown[], message: string) {
+  if (rows.length === 0) throw new UserFacingError(message)
+}
+
+/** Updates a recipe. Throws when nothing was updated. */
 export async function updateRecipe(recipe: Partial<Recipe>) {
   const { id } = recipe
 
   if (!id) throw Error(`No "id" provided in updated recipe`)
 
-  return await supabase.from(RECIPES_TABLE_ID).update(recipe).eq('id', id).single().throwOnError()
+  const res = await supabase
+    .from(RECIPES_TABLE_ID)
+    .update(recipe)
+    .eq('id', id)
+    .select('id')
+    .throwOnError()
+
+  assertRowChanged(res.data, 'The recipe was not updated. Log in and try again.')
 }
 
-/** Deletes a single recipe */
+/** Deletes a single recipe. Throws when nothing was deleted. */
 export async function deleteRecipe(id: Recipe['id']) {
-  return await supabase.from(RECIPES_TABLE_ID).delete().eq('id', id).throwOnError()
+  const res = await supabase
+    .from(RECIPES_TABLE_ID)
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .throwOnError()
+
+  assertRowChanged(res.data, 'The recipe was not deleted. Log in and try again.')
 }

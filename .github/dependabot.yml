@@ -1,0 +1,71 @@
+# Opens pull requests when GitHub Actions or npm packages have new releases.
+#
+# The actions in .github/workflows/ are pinned to commit hashes, which never update on their own.
+# Dependabot updates the hash and the version comment together, and the zizmor check scans each of
+# its PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release before proposing it, so a broken or compromised release has
+    # time to be noticed and pulled first
+    cooldown:
+      default-days: 7
+    # One pull request per week for all action updates, instead of one per action
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # The default of 5 is fewer than the number of groups below
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    # A package joins the most specific group it matches, not the first. A group with no patterns
+    # beats a wildcard such as '@vitest/*', so the packages that move together are listed by name.
+    # Add new TanStack, Tailwind, React or Vitest packages to their group here.
+    # Major updates outside these groups get their own pull request, because they are more likely
+    # to need code changes.
+    groups:
+      # Packages that must move together, including major versions. Some are split across
+      # dependencies and devDependencies, so the groups below would separate them.
+      tanstack:
+        patterns:
+          - '@tanstack/react-query'
+          - '@tanstack/react-query-devtools'
+          - '@tanstack/react-router'
+          - '@tanstack/router-plugin'
+      tailwind:
+        patterns:
+          - 'tailwindcss'
+          - '@tailwindcss/vite'
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      vitest:
+        patterns:
+          - 'vitest'
+          - '@vitest/ui'
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      production-dependencies:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: deps

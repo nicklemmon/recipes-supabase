@@ -77,6 +77,8 @@ This is a React-based family recipes app using:
   `src/helpers/__tests__/`)
 - Use `<Inline>` for horizontal wrapping layouts instead of raw `flex` divs; use `<Stack>` for
   vertical ones
+- Don't use `useEffect`. Reach for TanStack Router first (`beforeLoad`, `loader`, search params,
+  `router.invalidate()`). See "Effects" in [AGENTS.md](./AGENTS.md) for what to use instead
 
 ### Environment Setup
 

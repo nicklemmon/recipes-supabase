@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from '../../test-helpers/msw/fixtures'
 import { server } from '../../test-helpers/msw/server'
 import { renderRoute } from '../../test-helpers/render-route'
+import { env } from '../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 describe('Home pending route', () => {
   it('announces the category skeleton until the cold request completes', async () => {

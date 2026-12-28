@@ -14,19 +14,19 @@ export function RecipeTablePending({
     <div
       aria-busy="true"
       aria-label={`Loading ${caption.toLowerCase()}`}
-      className="border border-x-0 border-slate-200 dark:border-slate-700 w-full"
+      className="border border-x-0 border-slate-200 dark:border-zinc-700 w-full"
     >
-      <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-slate-300">
+      <table className="w-full table-fixed text-left text-md border-collapse text-slate-700 dark:text-zinc-300">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b-2 border-slate-200 dark:border-slate-700">
+        <thead className="border-b-2 border-slate-200 dark:border-zinc-700">
           <tr>
-            <th className="w-[65%] md:w-[45%] font-medium p-4 dark:text-slate-200">Recipe</th>
+            <th className="w-[65%] md:w-[45%] font-medium p-4 dark:text-zinc-200">Recipe</th>
             {showDietaryPref && (
-              <th className="font-medium p-4 hidden md:table-cell dark:text-slate-200">
+              <th className="font-medium p-4 hidden md:table-cell dark:text-zinc-200">
                 Dietary pref.
               </th>
             )}
-            <th className="font-medium p-4 text-right dark:text-slate-200">Rating</th>
+            <th className="font-medium p-4 text-right dark:text-zinc-200">Rating</th>
           </tr>
         </thead>
         <tbody>

@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../../test-helpers/render-route'
 import { server } from '../../test-helpers/msw/server'
 import { RECIPES } from '../../test-helpers/msw/fixtures'
+import { env } from '../../constants/env'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL as string
+const supabaseUrl = env.supabaseUrl
 
 describe('Favorites', () => {
   it('says there are no favorites instead of showing an empty table', async () => {
@@ -13,7 +14,7 @@ describe('Favorites', () => {
 
     await renderRoute('/recipes/favorites')
 
-    expect(await screen.findByText('No favorite recipes yet.')).toBeInTheDocument()
+    expect(await screen.findByText(/No favorite recipes yet\./)).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
@@ -27,6 +28,6 @@ describe('Favorites', () => {
 
     await renderRoute('/recipes/favorites')
 
-    expect(await screen.findByText('No favorite recipes yet.')).toBeInTheDocument()
+    expect(await screen.findByText(/No favorite recipes yet\./)).toBeInTheDocument()
   })
 })
