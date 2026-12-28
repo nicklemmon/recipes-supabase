@@ -18,3 +18,25 @@ export function title(titleStr?: string | Array<string | undefined>) {
 
   return [...titleStr.filter(Boolean), ROOT_SITE_TITLE].join(' | ')
 }
+
+/** Saves text to the user's device as a file with the given name */
+export function downloadTextFile({
+  filename,
+  content,
+  type = 'text/plain',
+}: {
+  filename: string
+  content: string
+  type?: string
+}) {
+  const url = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }))
+  const link = document.createElement('a')
+
+  link.href = url
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  // Some browsers start the download after `click()` returns, so free the URL on the next tick
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+}
